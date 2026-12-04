@@ -1,0 +1,445 @@
+{
+  "INS_DWH_CLAIMS": {
+    "Type": "Folder",
+    "ControlmServer": "ctm-prod-01",
+    "Application": "INS_DWH",
+    "SubApplication": "CLAIMS",
+    "Description": "Insurance-Claims - Redshift INS_DWH daily batch",
+    "RunAs": "dwhbatch",
+    "Variables": [
+      {
+        "SCRIPT_HOME": "/opt/insdwh"
+      }
+    ],
+    "When": {
+      "WeekDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "FromTime": "0130"
+    },
+    "CLM_ING_COPY_RAW_CLAIM_HEADER": {
+      "Type": "Job:Command",
+      "Description": "COPY Guidewire ClaimCenter extract into ingestion_claims.raw_claim_header",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_ING_COPY_RAW_CLAIM_HEADER -f copy/claims/copy_raw_claim_header.sql -d %%$ODATE -o ingestion_claims.raw_claim_header",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "Rerun": {
+        "Every": "10",
+        "Units": "Minutes",
+        "Times": "3"
+      },
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CLM_ING_COPY_RAW_CLAIM_HEADER-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CLM_ING_COPY_RAW_CLAIM_TRANSACTION": {
+      "Type": "Job:Command",
+      "Description": "COPY Guidewire ClaimCenter extract into ingestion_claims.raw_claim_transaction",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_ING_COPY_RAW_CLAIM_TRANSACTION -f copy/claims/copy_raw_claim_transaction.sql -d %%$ODATE -o ingestion_claims.raw_claim_transaction",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "Rerun": {
+        "Every": "10",
+        "Units": "Minutes",
+        "Times": "3"
+      },
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CLM_ING_COPY_RAW_CLAIM_TRANSACTION-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CLM_ING_COPY_RAW_CLAIM_RESERVE": {
+      "Type": "Job:Command",
+      "Description": "COPY Guidewire ClaimCenter extract into ingestion_claims.raw_claim_reserve",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_ING_COPY_RAW_CLAIM_RESERVE -f copy/claims/copy_raw_claim_reserve.sql -d %%$ODATE -o ingestion_claims.raw_claim_reserve",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "Rerun": {
+        "Every": "10",
+        "Units": "Minutes",
+        "Times": "3"
+      },
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CLM_ING_COPY_RAW_CLAIM_RESERVE-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CLM_ING_COPY_RAW_CATASTROPHE_EVENT": {
+      "Type": "Job:Command",
+      "Description": "COPY Cat Modelling (RMS) extract into ingestion_claims.raw_catastrophe_event",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_ING_COPY_RAW_CATASTROPHE_EVENT -f copy/claims/copy_raw_catastrophe_event.sql -d %%$ODATE -o ingestion_claims.raw_catastrophe_event",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "Rerun": {
+        "Every": "10",
+        "Units": "Minutes",
+        "Times": "3"
+      },
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CLM_ING_COPY_RAW_CATASTROPHE_EVENT-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CLM_INT_LOAD_CLAIM": {
+      "Type": "Job:Command",
+      "Description": "Load integration_claims.claim",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_INT_LOAD_CLAIM -f loads/integration/claims/load_claim.sql -d %%$ODATE -o integration_claims.claim",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CLM_ING_COPY_RAW_CATASTROPHE_EVENT-OK"
+          },
+          {
+            "Event": "CLM_ING_COPY_RAW_CLAIM_HEADER-OK"
+          },
+          {
+            "Event": "CLM_ING_COPY_RAW_CLAIM_RESERVE-OK"
+          },
+          {
+            "Event": "CLM_ING_COPY_RAW_CLAIM_TRANSACTION-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CLM_INT_LOAD_CLAIM-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CLM_INT_LOAD_CLAIM_TRANSACTION": {
+      "Type": "Job:Command",
+      "Description": "Load integration_claims.claim_transaction",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_INT_LOAD_CLAIM_TRANSACTION -f loads/integration/claims/load_claim_transaction.sql -d %%$ODATE -o integration_claims.claim_transaction",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CLM_ING_COPY_RAW_CLAIM_TRANSACTION-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CLM_INT_LOAD_CLAIM_TRANSACTION-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CLM_INT_LOAD_CLAIM_RESERVE_SNAPSHOT": {
+      "Type": "Job:Command",
+      "Description": "Load integration_claims.claim_reserve_snapshot",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_INT_LOAD_CLAIM_RESERVE_SNAPSHOT -f loads/integration/claims/load_claim_reserve_snapshot.sql -d %%$ODATE -o integration_claims.claim_reserve_snapshot",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CLM_ING_COPY_RAW_CLAIM_RESERVE-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CLM_INT_LOAD_CLAIM_RESERVE_SNAPSHOT-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CLM_INS_LOAD_CLAIMS_KPI_DAILY": {
+      "Type": "Job:Command",
+      "Description": "Load insights_claims.claims_kpi_daily",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_INS_LOAD_CLAIMS_KPI_DAILY -f loads/insights/claims/load_claims_kpi_daily.sql -d %%$ODATE -o insights_claims.claims_kpi_daily",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CLM_INT_LOAD_CLAIM-OK"
+          },
+          {
+            "Event": "POL_INT_LOAD_DIM_POLICY-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CLM_INS_LOAD_CLAIMS_KPI_DAILY-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CLM_INS_LOAD_CLAIMS_LOSS_TRIANGLE": {
+      "Type": "Job:Command",
+      "Description": "Load insights_claims.claims_loss_triangle",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_INS_LOAD_CLAIMS_LOSS_TRIANGLE -f loads/insights/claims/load_claims_loss_triangle.sql -d %%$ODATE -o insights_claims.claims_loss_triangle",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CLM_INT_LOAD_CLAIM-OK"
+          },
+          {
+            "Event": "CLM_INT_LOAD_CLAIM_TRANSACTION-OK"
+          },
+          {
+            "Event": "POL_INT_LOAD_DIM_POLICY-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CLM_INS_LOAD_CLAIMS_LOSS_TRIANGLE-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CLM_INS_UNLOAD_CLAIMS_KPI_DAILY": {
+      "Type": "Job:Command",
+      "Description": "UNLOAD insights_claims.claims_kpi_daily to S3",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_INS_UNLOAD_CLAIMS_KPI_DAILY -f unload/claims/unload_claims_kpi_daily.sql -d %%$ODATE -o insights_claims.claims_kpi_daily",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CLM_INS_LOAD_CLAIMS_KPI_DAILY-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CLM_INS_UNLOAD_CLAIMS_KPI_DAILY-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CLM_END_OF_DAY": {
+      "Type": "Job:Command",
+      "Description": "Insurance-Claims end-of-day marker",
+      "Command": "%%SCRIPT_HOME/bin/batch_control.sh checkpoint %%$ODATE CLM_END_OF_DAY",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CLM_INS_LOAD_CLAIMS_LOSS_TRIANGLE-OK"
+          },
+          {
+            "Event": "CLM_INS_UNLOAD_CLAIMS_KPI_DAILY-OK"
+          },
+          {
+            "Event": "CLM_INT_LOAD_CLAIM_RESERVE_SNAPSHOT-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CLM_END_OF_DAY-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    }
+  }
+}

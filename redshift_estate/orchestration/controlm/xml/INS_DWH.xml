@@ -1,0 +1,557 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DEFTABLE xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="Folder.xsd">
+  <SMART_FOLDER DATACENTER="ctm-prod-01" VERSION="920" PLATFORM="UNIX" FOLDER_NAME="INS_DWH_CONTROL" FOLDER_ORDER_METHOD="SYSTEM" APPLICATION="INS_DWH" SUB_APPLICATION="CONTROL" RUN_AS="dwhbatch" WEEKDAYS="ALL" TIMEFROM="0130" CREATED_BY="dwhbatch">
+    <VARIABLE NAME="%%SCRIPT_HOME" VALUE="/opt/insdwh" />
+    <JOB JOBNAME="INS_DWH_OPEN_BATCH" DESCRIPTION="Open ETL batch for the order date" APPLICATION="INS_DWH" SUB_APPLICATION="CONTROL" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/batch_control.sh open %%$ODATE" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CONTROL" CRITICAL="1" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <OUTCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="INS_DWH_CLOSE_BATCH" DESCRIPTION="Close ETL batch once all subdomains finished" APPLICATION="INS_DWH" SUB_APPLICATION="CONTROL" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/batch_control.sh close %%$ODATE" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CONTROL" CRITICAL="1" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_END_OF_DAY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="COR_END_OF_DAY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CUS_END_OF_DAY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="FIN_END_OF_DAY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="LGR_END_OF_DAY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_END_OF_DAY-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="INS_DWH_CLOSE_BATCH-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+  </SMART_FOLDER>
+  <SMART_FOLDER DATACENTER="ctm-prod-01" VERSION="920" PLATFORM="UNIX" FOLDER_NAME="INS_DWH_CUSTOMER" FOLDER_ORDER_METHOD="SYSTEM" APPLICATION="INS_DWH" SUB_APPLICATION="CUSTOMER" RUN_AS="dwhbatch" WEEKDAYS="ALL" TIMEFROM="0130" CREATED_BY="dwhbatch">
+    <VARIABLE NAME="%%SCRIPT_HOME" VALUE="/opt/insdwh" />
+    <JOB JOBNAME="CUS_ING_COPY_RAW_PARTY" DESCRIPTION="COPY Salesforce CRM extract into ingestion_customer.raw_party" APPLICATION="INS_DWH" SUB_APPLICATION="CUSTOMER" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_ING_COPY_RAW_PARTY -f copy/customer/copy_raw_party.sql -d %%$ODATE -o ingestion_customer.raw_party" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CUSTOMER" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CUS_ING_COPY_RAW_PARTY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CUS_ING_COPY_RAW_PARTY_ADDRESS" DESCRIPTION="COPY Salesforce CRM extract into ingestion_customer.raw_party_address" APPLICATION="INS_DWH" SUB_APPLICATION="CUSTOMER" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_ING_COPY_RAW_PARTY_ADDRESS -f copy/customer/copy_raw_party_address.sql -d %%$ODATE -o ingestion_customer.raw_party_address" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CUSTOMER" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CUS_ING_COPY_RAW_PARTY_ADDRESS-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CUS_ING_COPY_RAW_PARTY_CONSENT" DESCRIPTION="COPY Marketing Consent Hub extract into ingestion_customer.raw_party_consent" APPLICATION="INS_DWH" SUB_APPLICATION="CUSTOMER" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_ING_COPY_RAW_PARTY_CONSENT -f copy/customer/copy_raw_party_consent.sql -d %%$ODATE -o ingestion_customer.raw_party_consent" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CUSTOMER" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CUS_ING_COPY_RAW_PARTY_CONSENT-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CUS_ING_COPY_RAW_BROKER" DESCRIPTION="COPY Broker Portal extract into ingestion_customer.raw_broker" APPLICATION="INS_DWH" SUB_APPLICATION="CUSTOMER" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_ING_COPY_RAW_BROKER -f copy/customer/copy_raw_broker.sql -d %%$ODATE -o ingestion_customer.raw_broker" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CUSTOMER" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CUS_ING_COPY_RAW_BROKER-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CUS_INT_LOAD_DIM_CUSTOMER" DESCRIPTION="Load integration_customer.dim_customer" APPLICATION="INS_DWH" SUB_APPLICATION="CUSTOMER" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_INT_LOAD_DIM_CUSTOMER -f loads/integration/customer/load_dim_customer.sql -d %%$ODATE -o integration_customer.dim_customer" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CUSTOMER" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CUS_ING_COPY_RAW_PARTY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CUS_ING_COPY_RAW_PARTY_ADDRESS-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CUS_ING_COPY_RAW_PARTY_CONSENT-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CUS_INT_LOAD_DIM_CUSTOMER-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CUS_INT_LOAD_CUSTOMER_ADDRESS" DESCRIPTION="Load integration_customer.customer_address" APPLICATION="INS_DWH" SUB_APPLICATION="CUSTOMER" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_INT_LOAD_CUSTOMER_ADDRESS -f loads/integration/customer/load_customer_address.sql -d %%$ODATE -o integration_customer.customer_address" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CUSTOMER" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CUS_ING_COPY_RAW_PARTY_ADDRESS-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CUS_INT_LOAD_CUSTOMER_ADDRESS-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CUS_INT_LOAD_DIM_BROKER" DESCRIPTION="Load integration_customer.dim_broker" APPLICATION="INS_DWH" SUB_APPLICATION="CUSTOMER" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_INT_LOAD_DIM_BROKER -f loads/integration/customer/load_dim_broker.sql -d %%$ODATE -o integration_customer.dim_broker" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CUSTOMER" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CUS_ING_COPY_RAW_BROKER-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CUS_INT_LOAD_DIM_BROKER-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CUS_INS_LOAD_CUSTOMER_360" DESCRIPTION="Load insights_customer.customer_360" APPLICATION="INS_DWH" SUB_APPLICATION="CUSTOMER" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_INS_LOAD_CUSTOMER_360 -f loads/insights/customer/load_customer_360.sql -d %%$ODATE -o insights_customer.customer_360" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CUSTOMER" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_INT_LOAD_CLAIM-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CUS_INT_LOAD_DIM_CUSTOMER-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_DIM_POLICY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_PREMIUM_TRANSACTION-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CUS_INS_LOAD_CUSTOMER_360-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CUS_INS_LOAD_BROKER_PERFORMANCE" DESCRIPTION="Load insights_customer.broker_performance" APPLICATION="INS_DWH" SUB_APPLICATION="CUSTOMER" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_INS_LOAD_BROKER_PERFORMANCE -f loads/insights/customer/load_broker_performance.sql -d %%$ODATE -o insights_customer.broker_performance" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CUSTOMER" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_INT_LOAD_CLAIM-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CUS_INT_LOAD_DIM_BROKER-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_DIM_POLICY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_PREMIUM_TRANSACTION-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CUS_INS_LOAD_BROKER_PERFORMANCE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CUS_INS_UNLOAD_CUSTOMER_360" DESCRIPTION="UNLOAD insights_customer.customer_360 to S3" APPLICATION="INS_DWH" SUB_APPLICATION="CUSTOMER" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_INS_UNLOAD_CUSTOMER_360 -f unload/customer/unload_customer_360.sql -d %%$ODATE -o insights_customer.customer_360" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CUSTOMER" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CUS_INS_LOAD_CUSTOMER_360-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CUS_INS_UNLOAD_CUSTOMER_360-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CUS_END_OF_DAY" DESCRIPTION="Insurance-Customer end-of-day marker" APPLICATION="INS_DWH" SUB_APPLICATION="CUSTOMER" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/batch_control.sh checkpoint %%$ODATE CUS_END_OF_DAY" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CUSTOMER" CRITICAL="1" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CUS_INS_LOAD_BROKER_PERFORMANCE-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CUS_INS_UNLOAD_CUSTOMER_360-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CUS_INT_LOAD_CUSTOMER_ADDRESS-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CUS_END_OF_DAY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+  </SMART_FOLDER>
+  <SMART_FOLDER DATACENTER="ctm-prod-01" VERSION="920" PLATFORM="UNIX" FOLDER_NAME="INS_DWH_POLICY" FOLDER_ORDER_METHOD="SYSTEM" APPLICATION="INS_DWH" SUB_APPLICATION="POLICY" RUN_AS="dwhbatch" WEEKDAYS="ALL" TIMEFROM="0130" CREATED_BY="dwhbatch">
+    <VARIABLE NAME="%%SCRIPT_HOME" VALUE="/opt/insdwh" />
+    <JOB JOBNAME="POL_ING_COPY_RAW_POLICY" DESCRIPTION="COPY Guidewire PolicyCenter extract into ingestion_policy.raw_policy" APPLICATION="INS_DWH" SUB_APPLICATION="POLICY" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_ING_COPY_RAW_POLICY -f copy/policy/copy_raw_policy.sql -d %%$ODATE -o ingestion_policy.raw_policy" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_POLICY" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="POL_ING_COPY_RAW_POLICY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="POL_ING_COPY_RAW_POLICY_COVERAGE" DESCRIPTION="COPY Guidewire PolicyCenter extract into ingestion_policy.raw_policy_coverage" APPLICATION="INS_DWH" SUB_APPLICATION="POLICY" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_ING_COPY_RAW_POLICY_COVERAGE -f copy/policy/copy_raw_policy_coverage.sql -d %%$ODATE -o ingestion_policy.raw_policy_coverage" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_POLICY" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="POL_ING_COPY_RAW_POLICY_COVERAGE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="POL_ING_COPY_RAW_PREMIUM_TRANSACTION" DESCRIPTION="COPY Guidewire BillingCenter extract into ingestion_policy.raw_premium_transaction" APPLICATION="INS_DWH" SUB_APPLICATION="POLICY" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_ING_COPY_RAW_PREMIUM_TRANSACTION -f copy/policy/copy_raw_premium_transaction.sql -d %%$ODATE -o ingestion_policy.raw_premium_transaction" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_POLICY" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="POL_ING_COPY_RAW_PREMIUM_TRANSACTION-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="POL_ING_COPY_RAW_ENDORSEMENT" DESCRIPTION="COPY Guidewire PolicyCenter extract into ingestion_policy.raw_endorsement" APPLICATION="INS_DWH" SUB_APPLICATION="POLICY" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_ING_COPY_RAW_ENDORSEMENT -f copy/policy/copy_raw_endorsement.sql -d %%$ODATE -o ingestion_policy.raw_endorsement" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_POLICY" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="POL_ING_COPY_RAW_ENDORSEMENT-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="POL_INT_LOAD_DIM_POLICY" DESCRIPTION="Load integration_policy.dim_policy" APPLICATION="INS_DWH" SUB_APPLICATION="POLICY" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_INT_LOAD_DIM_POLICY -f loads/integration/policy/load_dim_policy.sql -d %%$ODATE -o integration_policy.dim_policy" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_POLICY" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="POL_ING_COPY_RAW_ENDORSEMENT-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_ING_COPY_RAW_POLICY-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="POL_INT_LOAD_DIM_POLICY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="POL_INT_LOAD_POLICY_COVERAGE" DESCRIPTION="Load integration_policy.policy_coverage" APPLICATION="INS_DWH" SUB_APPLICATION="POLICY" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_INT_LOAD_POLICY_COVERAGE -f loads/integration/policy/load_policy_coverage.sql -d %%$ODATE -o integration_policy.policy_coverage" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_POLICY" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="POL_ING_COPY_RAW_POLICY_COVERAGE-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="POL_INT_LOAD_POLICY_COVERAGE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="POL_INT_LOAD_PREMIUM_TRANSACTION" DESCRIPTION="Load integration_policy.premium_transaction" APPLICATION="INS_DWH" SUB_APPLICATION="POLICY" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_INT_LOAD_PREMIUM_TRANSACTION -f loads/integration/policy/load_premium_transaction.sql -d %%$ODATE -o integration_policy.premium_transaction" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_POLICY" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="POL_ING_COPY_RAW_PREMIUM_TRANSACTION-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="POL_INT_LOAD_PREMIUM_TRANSACTION-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="POL_INS_LOAD_WRITTEN_PREMIUM_MONTHLY" DESCRIPTION="Load insights_policy.written_premium_monthly" APPLICATION="INS_DWH" SUB_APPLICATION="POLICY" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_INS_LOAD_WRITTEN_PREMIUM_MONTHLY -f loads/insights/policy/load_written_premium_monthly.sql -d %%$ODATE -o insights_policy.written_premium_monthly" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_POLICY" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="POL_INT_LOAD_DIM_POLICY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_PREMIUM_TRANSACTION-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="POL_INS_LOAD_WRITTEN_PREMIUM_MONTHLY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="POL_INS_LOAD_POLICY_INFORCE_SNAPSHOT" DESCRIPTION="Load insights_policy.policy_inforce_snapshot" APPLICATION="INS_DWH" SUB_APPLICATION="POLICY" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_INS_LOAD_POLICY_INFORCE_SNAPSHOT -f loads/insights/policy/load_policy_inforce_snapshot.sql -d %%$ODATE -o insights_policy.policy_inforce_snapshot" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_POLICY" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="POL_INT_LOAD_DIM_POLICY-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="POL_INS_LOAD_POLICY_INFORCE_SNAPSHOT-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="POL_INS_UNLOAD_WRITTEN_PREMIUM_MONTHLY" DESCRIPTION="UNLOAD insights_policy.written_premium_monthly to S3" APPLICATION="INS_DWH" SUB_APPLICATION="POLICY" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_INS_UNLOAD_WRITTEN_PREMIUM_MONTHLY -f unload/policy/unload_written_premium_monthly.sql -d %%$ODATE -o insights_policy.written_premium_monthly" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_POLICY" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="POL_INS_LOAD_WRITTEN_PREMIUM_MONTHLY-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="POL_INS_UNLOAD_WRITTEN_PREMIUM_MONTHLY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="POL_END_OF_DAY" DESCRIPTION="Insurance-Policy end-of-day marker" APPLICATION="INS_DWH" SUB_APPLICATION="POLICY" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/batch_control.sh checkpoint %%$ODATE POL_END_OF_DAY" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_POLICY" CRITICAL="1" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="POL_INS_LOAD_POLICY_INFORCE_SNAPSHOT-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INS_UNLOAD_WRITTEN_PREMIUM_MONTHLY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_POLICY_COVERAGE-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="POL_END_OF_DAY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+  </SMART_FOLDER>
+  <SMART_FOLDER DATACENTER="ctm-prod-01" VERSION="920" PLATFORM="UNIX" FOLDER_NAME="INS_DWH_CLAIMS" FOLDER_ORDER_METHOD="SYSTEM" APPLICATION="INS_DWH" SUB_APPLICATION="CLAIMS" RUN_AS="dwhbatch" WEEKDAYS="ALL" TIMEFROM="0130" CREATED_BY="dwhbatch">
+    <VARIABLE NAME="%%SCRIPT_HOME" VALUE="/opt/insdwh" />
+    <JOB JOBNAME="CLM_ING_COPY_RAW_CLAIM_HEADER" DESCRIPTION="COPY Guidewire ClaimCenter extract into ingestion_claims.raw_claim_header" APPLICATION="INS_DWH" SUB_APPLICATION="CLAIMS" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_ING_COPY_RAW_CLAIM_HEADER -f copy/claims/copy_raw_claim_header.sql -d %%$ODATE -o ingestion_claims.raw_claim_header" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CLAIMS" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CLM_ING_COPY_RAW_CLAIM_HEADER-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CLM_ING_COPY_RAW_CLAIM_TRANSACTION" DESCRIPTION="COPY Guidewire ClaimCenter extract into ingestion_claims.raw_claim_transaction" APPLICATION="INS_DWH" SUB_APPLICATION="CLAIMS" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_ING_COPY_RAW_CLAIM_TRANSACTION -f copy/claims/copy_raw_claim_transaction.sql -d %%$ODATE -o ingestion_claims.raw_claim_transaction" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CLAIMS" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CLM_ING_COPY_RAW_CLAIM_TRANSACTION-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CLM_ING_COPY_RAW_CLAIM_RESERVE" DESCRIPTION="COPY Guidewire ClaimCenter extract into ingestion_claims.raw_claim_reserve" APPLICATION="INS_DWH" SUB_APPLICATION="CLAIMS" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_ING_COPY_RAW_CLAIM_RESERVE -f copy/claims/copy_raw_claim_reserve.sql -d %%$ODATE -o ingestion_claims.raw_claim_reserve" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CLAIMS" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CLM_ING_COPY_RAW_CLAIM_RESERVE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CLM_ING_COPY_RAW_CATASTROPHE_EVENT" DESCRIPTION="COPY Cat Modelling (RMS) extract into ingestion_claims.raw_catastrophe_event" APPLICATION="INS_DWH" SUB_APPLICATION="CLAIMS" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_ING_COPY_RAW_CATASTROPHE_EVENT -f copy/claims/copy_raw_catastrophe_event.sql -d %%$ODATE -o ingestion_claims.raw_catastrophe_event" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CLAIMS" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CLM_ING_COPY_RAW_CATASTROPHE_EVENT-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CLM_INT_LOAD_CLAIM" DESCRIPTION="Load integration_claims.claim" APPLICATION="INS_DWH" SUB_APPLICATION="CLAIMS" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_INT_LOAD_CLAIM -f loads/integration/claims/load_claim.sql -d %%$ODATE -o integration_claims.claim" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CLAIMS" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_ING_COPY_RAW_CATASTROPHE_EVENT-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CLM_ING_COPY_RAW_CLAIM_HEADER-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CLM_ING_COPY_RAW_CLAIM_RESERVE-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CLM_ING_COPY_RAW_CLAIM_TRANSACTION-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CLM_INT_LOAD_CLAIM-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CLM_INT_LOAD_CLAIM_TRANSACTION" DESCRIPTION="Load integration_claims.claim_transaction" APPLICATION="INS_DWH" SUB_APPLICATION="CLAIMS" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_INT_LOAD_CLAIM_TRANSACTION -f loads/integration/claims/load_claim_transaction.sql -d %%$ODATE -o integration_claims.claim_transaction" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CLAIMS" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_ING_COPY_RAW_CLAIM_TRANSACTION-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CLM_INT_LOAD_CLAIM_TRANSACTION-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CLM_INT_LOAD_CLAIM_RESERVE_SNAPSHOT" DESCRIPTION="Load integration_claims.claim_reserve_snapshot" APPLICATION="INS_DWH" SUB_APPLICATION="CLAIMS" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_INT_LOAD_CLAIM_RESERVE_SNAPSHOT -f loads/integration/claims/load_claim_reserve_snapshot.sql -d %%$ODATE -o integration_claims.claim_reserve_snapshot" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CLAIMS" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_ING_COPY_RAW_CLAIM_RESERVE-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CLM_INT_LOAD_CLAIM_RESERVE_SNAPSHOT-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CLM_INS_LOAD_CLAIMS_KPI_DAILY" DESCRIPTION="Load insights_claims.claims_kpi_daily" APPLICATION="INS_DWH" SUB_APPLICATION="CLAIMS" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_INS_LOAD_CLAIMS_KPI_DAILY -f loads/insights/claims/load_claims_kpi_daily.sql -d %%$ODATE -o insights_claims.claims_kpi_daily" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CLAIMS" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_INT_LOAD_CLAIM-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_DIM_POLICY-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CLM_INS_LOAD_CLAIMS_KPI_DAILY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CLM_INS_LOAD_CLAIMS_LOSS_TRIANGLE" DESCRIPTION="Load insights_claims.claims_loss_triangle" APPLICATION="INS_DWH" SUB_APPLICATION="CLAIMS" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_INS_LOAD_CLAIMS_LOSS_TRIANGLE -f loads/insights/claims/load_claims_loss_triangle.sql -d %%$ODATE -o insights_claims.claims_loss_triangle" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CLAIMS" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_INT_LOAD_CLAIM-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CLM_INT_LOAD_CLAIM_TRANSACTION-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_DIM_POLICY-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CLM_INS_LOAD_CLAIMS_LOSS_TRIANGLE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CLM_INS_UNLOAD_CLAIMS_KPI_DAILY" DESCRIPTION="UNLOAD insights_claims.claims_kpi_daily to S3" APPLICATION="INS_DWH" SUB_APPLICATION="CLAIMS" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CLM_INS_UNLOAD_CLAIMS_KPI_DAILY -f unload/claims/unload_claims_kpi_daily.sql -d %%$ODATE -o insights_claims.claims_kpi_daily" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CLAIMS" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_INS_LOAD_CLAIMS_KPI_DAILY-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CLM_INS_UNLOAD_CLAIMS_KPI_DAILY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="CLM_END_OF_DAY" DESCRIPTION="Insurance-Claims end-of-day marker" APPLICATION="INS_DWH" SUB_APPLICATION="CLAIMS" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/batch_control.sh checkpoint %%$ODATE CLM_END_OF_DAY" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CLAIMS" CRITICAL="1" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_INS_LOAD_CLAIMS_LOSS_TRIANGLE-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CLM_INS_UNLOAD_CLAIMS_KPI_DAILY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CLM_INT_LOAD_CLAIM_RESERVE_SNAPSHOT-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="CLM_END_OF_DAY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+  </SMART_FOLDER>
+  <SMART_FOLDER DATACENTER="ctm-prod-01" VERSION="920" PLATFORM="UNIX" FOLDER_NAME="INS_DWH_FINANCE" FOLDER_ORDER_METHOD="SYSTEM" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" RUN_AS="dwhbatch" WEEKDAYS="ALL" TIMEFROM="0130" CREATED_BY="dwhbatch">
+    <VARIABLE NAME="%%SCRIPT_HOME" VALUE="/opt/insdwh" />
+    <JOB JOBNAME="FIN_ING_COPY_RAW_GL_JOURNAL" DESCRIPTION="COPY Oracle EBS General Ledger extract into ingestion_finance.raw_gl_journal" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j FIN_ING_COPY_RAW_GL_JOURNAL -f copy/finance/copy_raw_gl_journal.sql -d %%$ODATE -o ingestion_finance.raw_gl_journal" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_FINANCE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="FIN_ING_COPY_RAW_GL_JOURNAL-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="FIN_ING_COPY_RAW_GL_ACCOUNT" DESCRIPTION="COPY Oracle EBS General Ledger extract into ingestion_finance.raw_gl_account" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j FIN_ING_COPY_RAW_GL_ACCOUNT -f copy/finance/copy_raw_gl_account.sql -d %%$ODATE -o ingestion_finance.raw_gl_account" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_FINANCE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="FIN_ING_COPY_RAW_GL_ACCOUNT-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="FIN_ING_COPY_RAW_REINSURANCE_TREATY" DESCRIPTION="COPY SICS Reinsurance extract into ingestion_finance.raw_reinsurance_treaty" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j FIN_ING_COPY_RAW_REINSURANCE_TREATY -f copy/finance/copy_raw_reinsurance_treaty.sql -d %%$ODATE -o ingestion_finance.raw_reinsurance_treaty" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_FINANCE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="FIN_ING_COPY_RAW_REINSURANCE_TREATY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="FIN_ING_COPY_RAW_FX_RATE" DESCRIPTION="COPY Treasury (Bloomberg) extract into ingestion_finance.raw_fx_rate" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j FIN_ING_COPY_RAW_FX_RATE -f copy/finance/copy_raw_fx_rate.sql -d %%$ODATE -o ingestion_finance.raw_fx_rate" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_FINANCE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="FIN_ING_COPY_RAW_FX_RATE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="FIN_INT_LOAD_GL_JOURNAL_LINE" DESCRIPTION="Load integration_finance.gl_journal_line" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j FIN_INT_LOAD_GL_JOURNAL_LINE -f loads/integration/finance/load_gl_journal_line.sql -d %%$ODATE -o integration_finance.gl_journal_line" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_FINANCE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="FIN_ING_COPY_RAW_FX_RATE-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="FIN_ING_COPY_RAW_GL_JOURNAL-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="FIN_INT_LOAD_DIM_GL_ACCOUNT-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="FIN_INT_LOAD_GL_JOURNAL_LINE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="FIN_INT_LOAD_DIM_GL_ACCOUNT" DESCRIPTION="Load integration_finance.dim_gl_account" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j FIN_INT_LOAD_DIM_GL_ACCOUNT -f loads/integration/finance/load_dim_gl_account.sql -d %%$ODATE -o integration_finance.dim_gl_account" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_FINANCE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="FIN_ING_COPY_RAW_GL_ACCOUNT-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="FIN_INT_LOAD_DIM_GL_ACCOUNT-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="FIN_INT_LOAD_REINSURANCE_CESSION" DESCRIPTION="Load integration_finance.reinsurance_cession" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j FIN_INT_LOAD_REINSURANCE_CESSION -f loads/integration/finance/load_reinsurance_cession.sql -d %%$ODATE -o integration_finance.reinsurance_cession" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_FINANCE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_INT_LOAD_CLAIM-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CLM_INT_LOAD_CLAIM_TRANSACTION-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="FIN_ING_COPY_RAW_REINSURANCE_TREATY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_DIM_POLICY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_PREMIUM_TRANSACTION-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="FIN_INT_LOAD_REINSURANCE_CESSION-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="FIN_INS_LOAD_LOSS_RATIO_MONTHLY" DESCRIPTION="Load insights_finance.loss_ratio_monthly" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j FIN_INS_LOAD_LOSS_RATIO_MONTHLY -f loads/insights/finance/load_loss_ratio_monthly.sql -d %%$ODATE -o insights_finance.loss_ratio_monthly" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_FINANCE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_INT_LOAD_CLAIM-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="CLM_INT_LOAD_CLAIM_TRANSACTION-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="FIN_INT_LOAD_REINSURANCE_CESSION-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_DIM_POLICY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_PREMIUM_TRANSACTION-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="FIN_INS_LOAD_LOSS_RATIO_MONTHLY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="FIN_INS_LOAD_COMBINED_RATIO_QUARTERLY" DESCRIPTION="Load insights_finance.combined_ratio_quarterly" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j FIN_INS_LOAD_COMBINED_RATIO_QUARTERLY -f loads/insights/finance/load_combined_ratio_quarterly.sql -d %%$ODATE -o insights_finance.combined_ratio_quarterly" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_FINANCE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="FIN_INS_LOAD_LOSS_RATIO_MONTHLY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="FIN_INT_LOAD_GL_JOURNAL_LINE-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="FIN_INS_LOAD_COMBINED_RATIO_QUARTERLY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="FIN_INS_UNLOAD_LOSS_RATIO_MONTHLY" DESCRIPTION="UNLOAD insights_finance.loss_ratio_monthly to S3" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j FIN_INS_UNLOAD_LOSS_RATIO_MONTHLY -f unload/finance/unload_loss_ratio_monthly.sql -d %%$ODATE -o insights_finance.loss_ratio_monthly" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_FINANCE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="FIN_INS_LOAD_LOSS_RATIO_MONTHLY-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="FIN_INS_UNLOAD_LOSS_RATIO_MONTHLY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="FIN_INS_UNLOAD_COMBINED_RATIO_QUARTERLY" DESCRIPTION="UNLOAD insights_finance.combined_ratio_quarterly to S3" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j FIN_INS_UNLOAD_COMBINED_RATIO_QUARTERLY -f unload/finance/unload_combined_ratio_quarterly.sql -d %%$ODATE -o insights_finance.combined_ratio_quarterly" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_FINANCE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="FIN_INS_LOAD_COMBINED_RATIO_QUARTERLY-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="FIN_INS_UNLOAD_COMBINED_RATIO_QUARTERLY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="FIN_END_OF_DAY" DESCRIPTION="Insurance-Finance end-of-day marker" APPLICATION="INS_DWH" SUB_APPLICATION="FINANCE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/batch_control.sh checkpoint %%$ODATE FIN_END_OF_DAY" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_FINANCE" CRITICAL="1" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="FIN_INS_UNLOAD_COMBINED_RATIO_QUARTERLY-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="FIN_INS_UNLOAD_LOSS_RATIO_MONTHLY-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="FIN_END_OF_DAY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+  </SMART_FOLDER>
+  <SMART_FOLDER DATACENTER="ctm-prod-01" VERSION="920" PLATFORM="UNIX" FOLDER_NAME="INS_DWH_CORPORATE" FOLDER_ORDER_METHOD="SYSTEM" APPLICATION="INS_DWH" SUB_APPLICATION="CORPORATE" RUN_AS="dwhbatch" WEEKDAYS="ALL" TIMEFROM="0130" CREATED_BY="dwhbatch">
+    <VARIABLE NAME="%%SCRIPT_HOME" VALUE="/opt/insdwh" />
+    <JOB JOBNAME="COR_ING_COPY_RAW_EMPLOYEE" DESCRIPTION="COPY Workday HCM extract into ingestion_corporate.raw_employee" APPLICATION="INS_DWH" SUB_APPLICATION="CORPORATE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j COR_ING_COPY_RAW_EMPLOYEE -f copy/corporate/copy_raw_employee.sql -d %%$ODATE -o ingestion_corporate.raw_employee" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CORPORATE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="COR_ING_COPY_RAW_EMPLOYEE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="COR_ING_COPY_RAW_ORG_UNIT" DESCRIPTION="COPY Workday HCM extract into ingestion_corporate.raw_org_unit" APPLICATION="INS_DWH" SUB_APPLICATION="CORPORATE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j COR_ING_COPY_RAW_ORG_UNIT -f copy/corporate/copy_raw_org_unit.sql -d %%$ODATE -o ingestion_corporate.raw_org_unit" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CORPORATE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="COR_ING_COPY_RAW_ORG_UNIT-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="COR_ING_COPY_RAW_COST_CENTRE" DESCRIPTION="COPY Oracle EBS General Ledger extract into ingestion_corporate.raw_cost_centre" APPLICATION="INS_DWH" SUB_APPLICATION="CORPORATE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j COR_ING_COPY_RAW_COST_CENTRE -f copy/corporate/copy_raw_cost_centre.sql -d %%$ODATE -o ingestion_corporate.raw_cost_centre" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CORPORATE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="COR_ING_COPY_RAW_COST_CENTRE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="COR_INT_LOAD_DIM_EMPLOYEE" DESCRIPTION="Load integration_corporate.dim_employee" APPLICATION="INS_DWH" SUB_APPLICATION="CORPORATE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j COR_INT_LOAD_DIM_EMPLOYEE -f loads/integration/corporate/load_dim_employee.sql -d %%$ODATE -o integration_corporate.dim_employee" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CORPORATE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="COR_ING_COPY_RAW_EMPLOYEE-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="COR_INT_LOAD_DIM_EMPLOYEE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="COR_INT_LOAD_DIM_ORG_UNIT" DESCRIPTION="Load integration_corporate.dim_org_unit" APPLICATION="INS_DWH" SUB_APPLICATION="CORPORATE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j COR_INT_LOAD_DIM_ORG_UNIT -f loads/integration/corporate/load_dim_org_unit.sql -d %%$ODATE -o integration_corporate.dim_org_unit" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CORPORATE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="COR_ING_COPY_RAW_ORG_UNIT-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="COR_INT_LOAD_DIM_ORG_UNIT-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="COR_INT_LOAD_DIM_COST_CENTRE" DESCRIPTION="Load integration_corporate.dim_cost_centre" APPLICATION="INS_DWH" SUB_APPLICATION="CORPORATE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j COR_INT_LOAD_DIM_COST_CENTRE -f loads/integration/corporate/load_dim_cost_centre.sql -d %%$ODATE -o integration_corporate.dim_cost_centre" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CORPORATE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="COR_ING_COPY_RAW_COST_CENTRE-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="COR_ING_COPY_RAW_ORG_UNIT-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="COR_INT_LOAD_DIM_COST_CENTRE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="COR_INS_LOAD_HEADCOUNT_BY_UNIT" DESCRIPTION="Load insights_corporate.headcount_by_unit" APPLICATION="INS_DWH" SUB_APPLICATION="CORPORATE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j COR_INS_LOAD_HEADCOUNT_BY_UNIT -f loads/insights/corporate/load_headcount_by_unit.sql -d %%$ODATE -o insights_corporate.headcount_by_unit" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CORPORATE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="COR_INT_LOAD_DIM_EMPLOYEE-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="COR_INT_LOAD_DIM_ORG_UNIT-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="COR_INS_LOAD_HEADCOUNT_BY_UNIT-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="COR_INS_LOAD_EXPENSE_BY_COST_CENTRE" DESCRIPTION="Load insights_corporate.expense_by_cost_centre" APPLICATION="INS_DWH" SUB_APPLICATION="CORPORATE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j COR_INS_LOAD_EXPENSE_BY_COST_CENTRE -f loads/insights/corporate/load_expense_by_cost_centre.sql -d %%$ODATE -o insights_corporate.expense_by_cost_centre" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CORPORATE" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="COR_INT_LOAD_DIM_COST_CENTRE-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="FIN_INT_LOAD_GL_JOURNAL_LINE-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="COR_INS_LOAD_EXPENSE_BY_COST_CENTRE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="COR_END_OF_DAY" DESCRIPTION="Insurance-Corporate end-of-day marker" APPLICATION="INS_DWH" SUB_APPLICATION="CORPORATE" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/batch_control.sh checkpoint %%$ODATE COR_END_OF_DAY" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_CORPORATE" CRITICAL="1" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="COR_INS_LOAD_EXPENSE_BY_COST_CENTRE-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="COR_INS_LOAD_HEADCOUNT_BY_UNIT-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="COR_END_OF_DAY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+  </SMART_FOLDER>
+  <SMART_FOLDER DATACENTER="ctm-prod-01" VERSION="920" PLATFORM="UNIX" FOLDER_NAME="INS_DWH_LEGAL_RISK" FOLDER_ORDER_METHOD="SYSTEM" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" RUN_AS="dwhbatch" WEEKDAYS="ALL" TIMEFROM="0130" CREATED_BY="dwhbatch">
+    <VARIABLE NAME="%%SCRIPT_HOME" VALUE="/opt/insdwh" />
+    <JOB JOBNAME="LGR_ING_COPY_RAW_LITIGATION_CASE" DESCRIPTION="COPY Legal Case Management (Mitratech) extract into ingestion_legal_risk.raw_litigation_case" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j LGR_ING_COPY_RAW_LITIGATION_CASE -f copy/legal_risk/copy_raw_litigation_case.sql -d %%$ODATE -o ingestion_legal_risk.raw_litigation_case" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_ING_COPY_RAW_LITIGATION_CASE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="LGR_ING_COPY_RAW_FRAUD_ALERT" DESCRIPTION="COPY SAS Fraud Framework extract into ingestion_legal_risk.raw_fraud_alert" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j LGR_ING_COPY_RAW_FRAUD_ALERT -f copy/legal_risk/copy_raw_fraud_alert.sql -d %%$ODATE -o ingestion_legal_risk.raw_fraud_alert" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_ING_COPY_RAW_FRAUD_ALERT-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="LGR_ING_COPY_RAW_REGULATORY_BREACH" DESCRIPTION="COPY GRC Platform (ServiceNow IRM) extract into ingestion_legal_risk.raw_regulatory_breach" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j LGR_ING_COPY_RAW_REGULATORY_BREACH -f copy/legal_risk/copy_raw_regulatory_breach.sql -d %%$ODATE -o ingestion_legal_risk.raw_regulatory_breach" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_ING_COPY_RAW_REGULATORY_BREACH-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="LGR_ING_COPY_RAW_RISK_REGISTER" DESCRIPTION="COPY GRC Platform (ServiceNow IRM) extract into ingestion_legal_risk.raw_risk_register" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j LGR_ING_COPY_RAW_RISK_REGISTER -f copy/legal_risk/copy_raw_risk_register.sql -d %%$ODATE -o ingestion_legal_risk.raw_risk_register" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0" MAXRERUN="3" RERUN_INTERVAL="00010M">
+      <INCOND NAME="INS_DWH_OPEN_BATCH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_ING_COPY_RAW_RISK_REGISTER-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="LGR_INT_LOAD_LITIGATION_CASE" DESCRIPTION="Load integration_legal_risk.litigation_case" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j LGR_INT_LOAD_LITIGATION_CASE -f loads/integration/legal_risk/load_litigation_case.sql -d %%$ODATE -o integration_legal_risk.litigation_case" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="LGR_ING_COPY_RAW_LITIGATION_CASE-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_INT_LOAD_LITIGATION_CASE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="LGR_INT_LOAD_FRAUD_ALERT" DESCRIPTION="Load integration_legal_risk.fraud_alert" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j LGR_INT_LOAD_FRAUD_ALERT -f loads/integration/legal_risk/load_fraud_alert.sql -d %%$ODATE -o integration_legal_risk.fraud_alert" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="LGR_ING_COPY_RAW_FRAUD_ALERT-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_INT_LOAD_FRAUD_ALERT-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="LGR_INT_LOAD_REGULATORY_BREACH" DESCRIPTION="Load integration_legal_risk.regulatory_breach" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j LGR_INT_LOAD_REGULATORY_BREACH -f loads/integration/legal_risk/load_regulatory_breach.sql -d %%$ODATE -o integration_legal_risk.regulatory_breach" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="COR_INT_LOAD_DIM_ORG_UNIT-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="LGR_ING_COPY_RAW_REGULATORY_BREACH-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_INT_LOAD_REGULATORY_BREACH-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="LGR_INT_LOAD_RISK_REGISTER" DESCRIPTION="Load integration_legal_risk.risk_register" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j LGR_INT_LOAD_RISK_REGISTER -f loads/integration/legal_risk/load_risk_register.sql -d %%$ODATE -o integration_legal_risk.risk_register" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="COR_INT_LOAD_DIM_EMPLOYEE-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="COR_INT_LOAD_DIM_ORG_UNIT-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="LGR_ING_COPY_RAW_RISK_REGISTER-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_INT_LOAD_RISK_REGISTER-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="LGR_INS_LOAD_CLAIMS_FRAUD_EXPOSURE" DESCRIPTION="Load insights_legal_risk.claims_fraud_exposure" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j LGR_INS_LOAD_CLAIMS_FRAUD_EXPOSURE -f loads/insights/legal_risk/load_claims_fraud_exposure.sql -d %%$ODATE -o insights_legal_risk.claims_fraud_exposure" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="CLM_INT_LOAD_CLAIM-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="LGR_INT_LOAD_FRAUD_ALERT-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="LGR_INT_LOAD_LITIGATION_CASE-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="POL_INT_LOAD_DIM_POLICY-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_INS_LOAD_CLAIMS_FRAUD_EXPOSURE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="LGR_INS_LOAD_REGULATORY_RISK_DASHBOARD" DESCRIPTION="Load insights_legal_risk.regulatory_risk_dashboard" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j LGR_INS_LOAD_REGULATORY_RISK_DASHBOARD -f loads/insights/legal_risk/load_regulatory_risk_dashboard.sql -d %%$ODATE -o insights_legal_risk.regulatory_risk_dashboard" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="LGR_INT_LOAD_REGULATORY_BREACH-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="LGR_INT_LOAD_RISK_REGISTER-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_INS_LOAD_REGULATORY_RISK_DASHBOARD-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="LGR_INS_UNLOAD_CLAIMS_FRAUD_EXPOSURE" DESCRIPTION="UNLOAD insights_legal_risk.claims_fraud_exposure to S3" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j LGR_INS_UNLOAD_CLAIMS_FRAUD_EXPOSURE -f unload/legal_risk/unload_claims_fraud_exposure.sql -d %%$ODATE -o insights_legal_risk.claims_fraud_exposure" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="LGR_INS_LOAD_CLAIMS_FRAUD_EXPOSURE-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_INS_UNLOAD_CLAIMS_FRAUD_EXPOSURE-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="LGR_INS_UNLOAD_REGULATORY_RISK_DASHBOARD" DESCRIPTION="UNLOAD insights_legal_risk.regulatory_risk_dashboard to S3" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/run_redshift_sql.sh -j LGR_INS_UNLOAD_REGULATORY_RISK_DASHBOARD -f unload/legal_risk/unload_regulatory_risk_dashboard.sql -d %%$ODATE -o insights_legal_risk.regulatory_risk_dashboard" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="0" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="LGR_INS_LOAD_REGULATORY_RISK_DASHBOARD-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_INS_UNLOAD_REGULATORY_RISK_DASHBOARD-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+    <JOB JOBNAME="LGR_END_OF_DAY" DESCRIPTION="Insurance-Legal &amp; Risk end-of-day marker" APPLICATION="INS_DWH" SUB_APPLICATION="LEGAL_RISK" TASKTYPE="Command" CMDLINE="%%SCRIPT_HOME/bin/batch_control.sh checkpoint %%$ODATE LGR_END_OF_DAY" NODEID="insdwh-batch-01" RUN_AS="dwhbatch" PARENT_FOLDER="INS_DWH_LEGAL_RISK" CRITICAL="1" WEEKDAYS="ALL" CONFIRM="0" CYCLIC="0">
+      <INCOND NAME="LGR_INS_UNLOAD_CLAIMS_FRAUD_EXPOSURE-OK" ODATE="ODAT" AND_OR="A" />
+      <INCOND NAME="LGR_INS_UNLOAD_REGULATORY_RISK_DASHBOARD-OK" ODATE="ODAT" AND_OR="A" />
+      <OUTCOND NAME="LGR_END_OF_DAY-OK" ODATE="ODAT" SIGN="+" />
+      <ON STMT="*" CODE="NOTOK">
+        <DOMAIL URGENCY="U" DEST="insdwh-support@example-insurer.com.au" SUBJECT="%%JOBNAME failed (ODATE %%$ODATE)" MESSAGE="See etl_control.job_run_log and job output." />
+      </ON>
+    </JOB>
+  </SMART_FOLDER>
+</DEFTABLE>
