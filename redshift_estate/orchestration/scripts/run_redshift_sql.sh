@@ -41,7 +41,7 @@ psql -v ON_ERROR_STOP=1 -X --echo-errors <<<"$RENDERED" >"$JOB_LOG" 2>&1
 RC=$?
 set -e
 
-ROWS="$(grep -Eo '^(INSERT 0|DELETE|UPDATE|COPY) [0-9]+' "$JOB_LOG" | awk '{s+=$NF} END {print s+0}')"
+ROWS="$({ grep -Eo '^(INSERT 0|DELETE|UPDATE|COPY) [0-9]+' "$JOB_LOG" || true; } | awk '{s+=$NF} END {print s+0}')"
 if [[ $RC -eq 0 ]]; then
     psql_scalar "CALL etl_control.sp_job_end(${RUN_ID}, 'SUCCESS', ${ROWS}, NULL);" >/dev/null
     log "job=$JOB SUCCESS rows=$ROWS"
