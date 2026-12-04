@@ -1,0 +1,112 @@
+version: 2
+sources:
+- name: ingestion_policy
+  schema: ingestion_policy
+  loaded_at_field: _load_ts
+  freshness:
+    warn_after:
+      count: 26
+      period: hour
+  tables:
+  - name: raw_endorsement
+    description: Raw Guidewire PolicyCenter extract (JSON)
+    columns:
+    - name: endorsement_id
+      data_type: STRING
+    - name: policy_no
+      data_type: STRING
+    - name: endorsement_type
+      data_type: STRING
+    - name: endorsement_dt
+      data_type: DATE
+    - name: premium_delta
+      data_type: DECIMAL(18,2)
+    - name: payload
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_policy
+    description: Raw Guidewire PolicyCenter extract (CSV)
+    columns:
+    - name: policy_no
+      data_type: STRING
+    - name: product_cd
+      data_type: STRING
+    - name: party_id
+      data_type: STRING
+    - name: broker_id
+      data_type: STRING
+    - name: inception_dt
+      data_type: STRING
+    - name: expiry_dt
+      data_type: STRING
+    - name: status_cd
+      data_type: STRING
+    - name: sum_insured
+      data_type: DECIMAL(18,2)
+    - name: currency_cd
+      data_type: STRING
+    - name: channel_cd
+      data_type: STRING
+    - name: state_cd
+      data_type: STRING
+    - name: source_system
+      data_type: STRING
+    - name: updated_ts
+      data_type: TIMESTAMP
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_policy_coverage
+    description: Raw Guidewire PolicyCenter extract (PARQUET)
+    columns:
+    - name: policy_no
+      data_type: STRING
+    - name: coverage_cd
+      data_type: STRING
+    - name: coverage_desc
+      data_type: STRING
+    - name: limit_amt
+      data_type: DECIMAL(18,2)
+    - name: deductible_amt
+      data_type: DECIMAL(18,2)
+    - name: premium_amt
+      data_type: DECIMAL(18,2)
+    - name: effective_dt
+      data_type: DATE
+    - name: expiry_dt
+      data_type: DATE
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_premium_transaction
+    description: Raw Guidewire BillingCenter extract (PARQUET)
+    columns:
+    - name: txn_id
+      data_type: STRING
+    - name: policy_no
+      data_type: STRING
+    - name: txn_type
+      data_type: STRING
+    - name: txn_dt
+      data_type: DATE
+    - name: effective_dt
+      data_type: DATE
+    - name: gross_premium
+      data_type: DECIMAL(18,2)
+    - name: tax_amt
+      data_type: DECIMAL(18,2)
+    - name: commission_amt
+      data_type: DECIMAL(18,2)
+    - name: currency_cd
+      data_type: STRING
+    - name: updated_ts
+      data_type: TIMESTAMP
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP

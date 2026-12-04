@@ -1,0 +1,52 @@
+version: 2
+models:
+- name: combined_ratio_quarterly
+  description: Insurance-Finance insights table (Redshift insights_finance.combined_ratio_quarterly)
+  columns:
+  - name: fiscal_quarter
+    data_type: STRING
+  - name: product_line
+    data_type: STRING
+  - name: net_premium
+    data_type: DECIMAL(18,2)
+  - name: net_incurred
+    data_type: DECIMAL(18,2)
+  - name: allocated_expenses
+    data_type: DECIMAL(18,2)
+  - name: loss_ratio
+    data_type: DECIMAL(9,4)
+  - name: expense_ratio
+    data_type: DECIMAL(9,4)
+  - name: combined_ratio
+    data_type: DECIMAL(9,4)
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: loss_ratio_monthly
+  description: Insurance-Finance insights table (Redshift insights_finance.loss_ratio_monthly)
+  columns:
+  - name: accounting_period
+    data_type: STRING
+  - name: product_line
+    data_type: STRING
+  - name: gross_written_premium
+    data_type: DECIMAL(18,2)
+  - name: gross_incurred
+    data_type: DECIMAL(18,2)
+  - name: ceded_premium
+    data_type: DECIMAL(18,2)
+  - name: ceded_claims
+    data_type: DECIMAL(18,2)
+  - name: net_premium
+    data_type: DECIMAL(18,2)
+  - name: net_incurred
+    data_type: DECIMAL(18,2)
+  - name: gross_loss_ratio
+    data_type: DECIMAL(9,4)
+  - name: net_loss_ratio
+    data_type: DECIMAL(9,4)
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP

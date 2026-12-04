@@ -1,0 +1,112 @@
+version: 2
+sources:
+- name: ingestion_customer
+  schema: ingestion_customer
+  loaded_at_field: _load_ts
+  freshness:
+    warn_after:
+      count: 26
+      period: hour
+  tables:
+  - name: raw_broker
+    description: Raw Broker Portal extract (CSV)
+    columns:
+    - name: broker_id
+      data_type: STRING
+    - name: broker_name
+      data_type: STRING
+    - name: licence_no
+      data_type: STRING
+    - name: agency_cd
+      data_type: STRING
+    - name: region_cd
+      data_type: STRING
+    - name: commission_tier
+      data_type: STRING
+    - name: active_flag
+      data_type: STRING
+    - name: onboard_dt
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_party
+    description: Raw Salesforce CRM extract (CSV)
+    columns:
+    - name: party_id
+      data_type: STRING
+    - name: party_type
+      data_type: STRING
+    - name: first_name
+      data_type: STRING
+    - name: last_name
+      data_type: STRING
+    - name: org_name
+      data_type: STRING
+    - name: date_of_birth
+      data_type: STRING
+    - name: gender
+      data_type: STRING
+    - name: tax_id
+      data_type: STRING
+    - name: email
+      data_type: STRING
+    - name: phone
+      data_type: STRING
+    - name: status_cd
+      data_type: STRING
+    - name: created_dt
+      data_type: STRING
+    - name: updated_dt
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_party_address
+    description: Raw Salesforce CRM extract (CSV)
+    columns:
+    - name: address_id
+      data_type: STRING
+    - name: party_id
+      data_type: STRING
+    - name: address_type
+      data_type: STRING
+    - name: line1
+      data_type: STRING
+    - name: line2
+      data_type: STRING
+    - name: city
+      data_type: STRING
+    - name: state_cd
+      data_type: STRING
+    - name: postcode
+      data_type: STRING
+    - name: country_cd
+      data_type: STRING
+    - name: is_primary
+      data_type: STRING
+    - name: effective_dt
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_party_consent
+    description: Raw Marketing Consent Hub extract (JSON)
+    columns:
+    - name: party_id
+      data_type: STRING
+    - name: channel
+      data_type: STRING
+    - name: consent_flag
+      data_type: STRING
+    - name: consent_ts
+      data_type: TIMESTAMP
+    - name: attributes
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP

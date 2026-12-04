@@ -1,0 +1,92 @@
+version: 2
+models:
+- name: claim
+  description: Insurance-Claims integration table (Redshift integration_claims.claim)
+  columns:
+  - name: claim_no
+    data_type: STRING
+    data_tests:
+    - not_null
+    - unique
+  - name: policy_no
+    data_type: STRING
+  - name: loss_date
+    data_type: DATE
+  - name: reported_date
+    data_type: DATE
+  - name: report_lag_days
+    data_type: INT
+  - name: claim_status
+    data_type: STRING
+  - name: loss_cause
+    data_type: STRING
+  - name: loss_state_cd
+    data_type: STRING
+  - name: claimant_party_id
+    data_type: STRING
+  - name: adjuster_id
+    data_type: STRING
+  - name: catastrophe_cd
+    data_type: STRING
+  - name: catastrophe_name
+    data_type: STRING
+  - name: is_catastrophe
+    data_type: BOOLEAN
+  - name: total_paid
+    data_type: DECIMAL(18,2)
+  - name: total_reserve
+    data_type: DECIMAL(18,2)
+  - name: total_recovery
+    data_type: DECIMAL(18,2)
+  - name: total_incurred
+    data_type: DECIMAL(18,2)
+  - name: is_open
+    data_type: BOOLEAN
+  - name: source_updated_ts
+    data_type: TIMESTAMP
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: claim_reserve_snapshot
+  description: Insurance-Claims integration table (Redshift integration_claims.claim_reserve_snapshot)
+  columns:
+  - name: claim_no
+    data_type: STRING
+  - name: valuation_date
+    data_type: DATE
+  - name: indemnity_reserve
+    data_type: DECIMAL(18,2)
+  - name: expense_reserve
+    data_type: DECIMAL(18,2)
+  - name: total_reserve
+    data_type: DECIMAL(18,2)
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: claim_transaction
+  description: Insurance-Claims integration table (Redshift integration_claims.claim_transaction)
+  columns:
+  - name: claim_txn_id
+    data_type: STRING
+  - name: claim_no
+    data_type: STRING
+  - name: txn_type
+    data_type: STRING
+  - name: txn_date
+    data_type: DATE
+  - name: accounting_period
+    data_type: STRING
+  - name: paid_amt
+    data_type: DECIMAL(18,2)
+  - name: reserve_movement_amt
+    data_type: DECIMAL(18,2)
+  - name: recovery_amt
+    data_type: DECIMAL(18,2)
+  - name: currency_cd
+    data_type: STRING
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP

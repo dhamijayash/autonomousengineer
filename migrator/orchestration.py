@@ -33,7 +33,7 @@ class BundleGenerator:
             return {"sql_task": {"file": {"path": f"../{self.sql_files[obj]}"}, "warehouse_id": "${var.warehouse_id}"}}
         if obj in self.models:
             m = self.models[obj]
-            cmds = ["dbt deps"]
+            cmds = []
             if m.get("snapshot"):
                 cmds.append(f"dbt snapshot --select {m['snapshot']} --target ${{bundle.target}}")
             cmds.append(f"dbt build --select {m['name']} --target ${{bundle.target}} --vars '{{business_date: \"{{{{job.start_time.iso_date}}}}\"}}'")

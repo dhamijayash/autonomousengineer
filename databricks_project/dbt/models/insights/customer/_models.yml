@@ -1,0 +1,58 @@
+version: 2
+models:
+- name: broker_performance
+  description: Insurance-Customer insights table (Redshift insights_customer.broker_performance)
+  columns:
+  - name: broker_id
+    data_type: STRING
+  - name: broker_name
+    data_type: STRING
+  - name: region_cd
+    data_type: STRING
+  - name: month_start
+    data_type: DATE
+  - name: new_policies
+    data_type: INT
+  - name: gross_written_premium
+    data_type: DECIMAL(18,2)
+  - name: claims_incurred
+    data_type: DECIMAL(18,2)
+  - name: loss_ratio
+    data_type: DECIMAL(9,4)
+  - name: rank_in_region
+    data_type: INT
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: customer_360
+  description: Insurance-Customer insights table (Redshift insights_customer.customer_360)
+  columns:
+  - name: party_id
+    data_type: STRING
+  - name: full_name
+    data_type: STRING
+  - name: age_band
+    data_type: STRING
+  - name: primary_state_cd
+    data_type: STRING
+  - name: active_policy_count
+    data_type: INT
+  - name: total_written_premium
+    data_type: DECIMAL(18,2)
+  - name: open_claim_count
+    data_type: INT
+  - name: total_claims_incurred
+    data_type: DECIMAL(18,2)
+  - name: lifetime_loss_ratio
+    data_type: DECIMAL(9,4)
+  - name: tenure_years
+    data_type: INT
+  - name: customer_segment
+    data_type: STRING
+  - name: as_of_date
+    data_type: DATE
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP

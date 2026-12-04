@@ -38,9 +38,9 @@ class Report:
     def blocking(self) -> list[Finding]:
         return [f for f in self.findings if f.level in ("needs_review", "error")]
 
-    def write(self, out_dir: Path, inventory_summary: dict | None = None) -> Path:
+    def write(self, out_dir: Path, inventory_summary: dict | None = None, stem: str = "migration_report") -> Path:
         out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / "migration_report.json").write_text(json.dumps(
+        (out_dir / f"{stem}.json").write_text(json.dumps(
             {"inventory": inventory_summary, "stats": self.stats, "artefacts": self.artefacts,
              "findings": [asdict(f) for f in self.findings]}, indent=2, sort_keys=True) + "\n")
         lines = ["# Redshift -> Databricks migration report", ""]
@@ -59,6 +59,6 @@ class Report:
                 lines += [f"| `{f.object}` | {f.stage} | {f.message.replace('|', '/')} |" for f in items] + [""]
         lines += ["## Artefact map", "", "| Redshift object | Databricks artefact |", "|---|---|"]
         lines += [f"| `{k}` | `{v}` |" for k, v in sorted(self.artefacts.items())] + [""]
-        path = out_dir / "migration_report.md"
+        path = out_dir / f"{stem}.md"
         path.write_text("\n".join(lines))
         return path

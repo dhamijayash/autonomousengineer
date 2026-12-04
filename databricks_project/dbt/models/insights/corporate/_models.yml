@@ -1,0 +1,48 @@
+version: 2
+models:
+- name: expense_by_cost_centre
+  description: Insurance-Corporate insights table (Redshift insights_corporate.expense_by_cost_centre)
+  columns:
+  - name: accounting_period
+    data_type: STRING
+  - name: cost_centre_cd
+    data_type: STRING
+  - name: cost_centre_name
+    data_type: STRING
+  - name: division
+    data_type: STRING
+  - name: actual_expense
+    data_type: DECIMAL(18,2)
+  - name: monthly_budget
+    data_type: DECIMAL(18,2)
+  - name: variance_amt
+    data_type: DECIMAL(18,2)
+  - name: variance_pct
+    data_type: DECIMAL(9,4)
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: headcount_by_unit
+  description: Insurance-Corporate insights table (Redshift insights_corporate.headcount_by_unit)
+  columns:
+  - name: snapshot_date
+    data_type: DATE
+  - name: division
+    data_type: STRING
+  - name: org_unit_name
+    data_type: STRING
+  - name: active_headcount
+    data_type: INT
+  - name: new_hires_ytd
+    data_type: INT
+  - name: leavers_ytd
+    data_type: INT
+  - name: attrition_rate_pct
+    data_type: DECIMAL(9,4)
+  - name: avg_tenure_years
+    data_type: DECIMAL(9,2)
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP

@@ -1,0 +1,46 @@
+version: 2
+models:
+- name: claims_kpi_daily
+  description: Insurance-Claims insights table (Redshift insights_claims.claims_kpi_daily)
+  columns:
+  - name: kpi_date
+    data_type: DATE
+  - name: product_line
+    data_type: STRING
+  - name: loss_state_cd
+    data_type: STRING
+  - name: new_claims
+    data_type: INT
+  - name: closed_claims
+    data_type: INT
+  - name: open_claims
+    data_type: INT
+  - name: paid_amt
+    data_type: DECIMAL(18,2)
+  - name: incurred_amt
+    data_type: DECIMAL(18,2)
+  - name: avg_report_lag_days
+    data_type: DECIMAL(9,2)
+  - name: cat_claim_pct
+    data_type: DECIMAL(9,4)
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: claims_loss_triangle
+  description: Insurance-Claims insights table (Redshift insights_claims.claims_loss_triangle)
+  columns:
+  - name: product_line
+    data_type: STRING
+  - name: accident_year
+    data_type: INT
+  - name: development_month
+    data_type: INT
+  - name: incremental_paid
+    data_type: DECIMAL(18,2)
+  - name: cumulative_paid
+    data_type: DECIMAL(18,2)
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP

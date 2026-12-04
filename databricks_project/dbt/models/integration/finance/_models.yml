@@ -1,0 +1,75 @@
+version: 2
+models:
+- name: dim_gl_account
+  description: Insurance-Finance integration table (Redshift integration_finance.dim_gl_account)
+  columns:
+  - name: account_cd
+    data_type: STRING
+  - name: account_name
+    data_type: STRING
+  - name: account_type
+    data_type: STRING
+  - name: parent_account_cd
+    data_type: STRING
+  - name: account_level
+    data_type: INT
+  - name: account_path
+    data_type: STRING
+  - name: is_active
+    data_type: BOOLEAN
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: gl_journal_line
+  description: Insurance-Finance integration table (Redshift integration_finance.gl_journal_line)
+  columns:
+  - name: journal_id
+    data_type: STRING
+  - name: journal_line_no
+    data_type: INT
+  - name: account_cd
+    data_type: STRING
+  - name: account_type
+    data_type: STRING
+  - name: cost_centre_cd
+    data_type: STRING
+  - name: posting_date
+    data_type: DATE
+  - name: accounting_period
+    data_type: STRING
+  - name: amount_local
+    data_type: DECIMAL(18,2)
+  - name: currency_cd
+    data_type: STRING
+  - name: fx_rate
+    data_type: DECIMAL(18,8)
+  - name: amount_aud
+    data_type: DECIMAL(18,2)
+  - name: source_ref
+    data_type: STRING
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: reinsurance_cession
+  description: Insurance-Finance integration table (Redshift integration_finance.reinsurance_cession)
+  columns:
+  - name: treaty_id
+    data_type: STRING
+  - name: treaty_type
+    data_type: STRING
+  - name: reinsurer_name
+    data_type: STRING
+  - name: product_line
+    data_type: STRING
+  - name: accounting_period
+    data_type: STRING
+  - name: ceded_premium
+    data_type: DECIMAL(18,2)
+  - name: ceded_claims
+    data_type: DECIMAL(18,2)
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
