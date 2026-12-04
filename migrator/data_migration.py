@@ -31,6 +31,9 @@ class DataMigration:
     def s3_path(self, t: Table) -> str:
         return f"{self.cfg.s3.migration_bucket.rstrip('/')}/{t.schema}/{t.name}/"
 
+    def schema_sql(self) -> list[str]:
+        return [f"CREATE SCHEMA IF NOT EXISTS {self.catalog}.{s}" for s in sorted({t.schema for t in self.tables()})]
+
     def unload_sql(self, t: Table) -> str:
         cols = [f"JSON_SERIALIZE({c.name}) AS {c.name}" if c.type.upper() == "SUPER" else c.name for c in t.columns]
         q = f"SELECT {', '.join(cols)} FROM {t.fqn}".replace("'", "''")
@@ -77,6 +80,11 @@ class DataMigration:
     def run(self, connections, dry_run: bool = True, parallelism: int = 4, only: list[str] | None = None) -> dict:
         state = json.loads(self.state_file.read_text()) if self.state_file.exists() else {}
         todo = [t for t in self.tables() if state.get(t.fqn) != "loaded" and (not only or t.fqn in only)]
+        for stmt in self.schema_sql():
+            if dry_run:
+                print(f"-- [dry-run]\n{stmt};")
+            else:
+                connections.databricks_execute(stmt)
 
         def migrate(t: Table) -> tuple[str, str]:
             try:

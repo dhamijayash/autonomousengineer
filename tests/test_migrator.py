@@ -204,6 +204,29 @@ def test_bundle_matches_controlm(project, inv):
     assert job["schedule"]["quartz_cron_expression"] == "0 30 1 ? * *"
 
 
+def test_load_creates_schemas_before_tables(inv):
+    class Recorder:
+        def __init__(self):
+            self.sql = []
+
+        def redshift_execute(self, sql):
+            self.sql.append(sql)
+
+        def databricks_execute(self, sql):
+            self.sql.append(sql)
+
+    from migrator.data_migration import DataMigration
+    from migrator.report import Report
+    cfg = Config(source_dir=ESTATE, output_dir=Path("/nonexistent"))
+    rec = Recorder()
+    mig = DataMigration(inv, cfg, Report())
+    mig.state_file = Path(pytest.importorskip("tempfile").mkdtemp()) / "state.json"
+    state = mig.run(rec, dry_run=False, parallelism=1, only=["integration_claims.claim"])
+    assert state["integration_claims.claim"] == "loaded"
+    first_table = next(i for i, q in enumerate(rec.sql) if "CREATE OR REPLACE TABLE" in q)
+    assert any("CREATE SCHEMA IF NOT EXISTS" in q and "integration_claims" in q for q in rec.sql[:first_table])
+
+
 def test_quartz_cron():
     assert quartz_cron(["MON", "FRI"], "2215") == "0 15 22 ? * MON,FRI"
 
@@ -260,6 +283,7 @@ def test_dry_run_commands(project):
     cfg = str(project.parent / "migrator.yml")
     res = CliRunner().invoke(main, ["-c", cfg, "load"])
     assert res.exit_code == 0 and '"planned": 54' in res.output
+    assert res.output.index("CREATE SCHEMA IF NOT EXISTS") < res.output.index("CREATE OR REPLACE TABLE")
     res = CliRunner().invoke(main, ["-c", cfg, "deploy"])
     assert res.exit_code == 0 and "bundle deploy" in res.output
     res = CliRunner().invoke(main, ["-c", cfg, "load", "--execute"])
