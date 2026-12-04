@@ -1,0 +1,102 @@
+{
+  "INS_DWH_CONTROL": {
+    "Type": "Folder",
+    "ControlmServer": "ctm-prod-01",
+    "Application": "INS_DWH",
+    "SubApplication": "CONTROL",
+    "Description": "Batch control - Redshift INS_DWH daily batch",
+    "RunAs": "dwhbatch",
+    "Variables": [
+      {
+        "SCRIPT_HOME": "/opt/insdwh"
+      }
+    ],
+    "When": {
+      "WeekDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "FromTime": "0130"
+    },
+    "INS_DWH_OPEN_BATCH": {
+      "Type": "Job:Command",
+      "Description": "Open ETL batch for the order date",
+      "Command": "%%SCRIPT_HOME/bin/batch_control.sh open %%$ODATE",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "INS_DWH_CLOSE_BATCH": {
+      "Type": "Job:Command",
+      "Description": "Close ETL batch once all subdomains finished",
+      "Command": "%%SCRIPT_HOME/bin/batch_control.sh close %%$ODATE",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CLM_END_OF_DAY-OK"
+          },
+          {
+            "Event": "COR_END_OF_DAY-OK"
+          },
+          {
+            "Event": "CUS_END_OF_DAY-OK"
+          },
+          {
+            "Event": "FIN_END_OF_DAY-OK"
+          },
+          {
+            "Event": "LGR_END_OF_DAY-OK"
+          },
+          {
+            "Event": "POL_END_OF_DAY-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_CLOSE_BATCH-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    }
+  }
+}

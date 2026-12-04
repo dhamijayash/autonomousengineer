@@ -1,0 +1,433 @@
+{
+  "INS_DWH_POLICY": {
+    "Type": "Folder",
+    "ControlmServer": "ctm-prod-01",
+    "Application": "INS_DWH",
+    "SubApplication": "POLICY",
+    "Description": "Insurance-Policy - Redshift INS_DWH daily batch",
+    "RunAs": "dwhbatch",
+    "Variables": [
+      {
+        "SCRIPT_HOME": "/opt/insdwh"
+      }
+    ],
+    "When": {
+      "WeekDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "FromTime": "0130"
+    },
+    "POL_ING_COPY_RAW_POLICY": {
+      "Type": "Job:Command",
+      "Description": "COPY Guidewire PolicyCenter extract into ingestion_policy.raw_policy",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_ING_COPY_RAW_POLICY -f copy/policy/copy_raw_policy.sql -d %%$ODATE -o ingestion_policy.raw_policy",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "Rerun": {
+        "Every": "10",
+        "Units": "Minutes",
+        "Times": "3"
+      },
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "POL_ING_COPY_RAW_POLICY-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "POL_ING_COPY_RAW_POLICY_COVERAGE": {
+      "Type": "Job:Command",
+      "Description": "COPY Guidewire PolicyCenter extract into ingestion_policy.raw_policy_coverage",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_ING_COPY_RAW_POLICY_COVERAGE -f copy/policy/copy_raw_policy_coverage.sql -d %%$ODATE -o ingestion_policy.raw_policy_coverage",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "Rerun": {
+        "Every": "10",
+        "Units": "Minutes",
+        "Times": "3"
+      },
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "POL_ING_COPY_RAW_POLICY_COVERAGE-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "POL_ING_COPY_RAW_PREMIUM_TRANSACTION": {
+      "Type": "Job:Command",
+      "Description": "COPY Guidewire BillingCenter extract into ingestion_policy.raw_premium_transaction",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_ING_COPY_RAW_PREMIUM_TRANSACTION -f copy/policy/copy_raw_premium_transaction.sql -d %%$ODATE -o ingestion_policy.raw_premium_transaction",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "Rerun": {
+        "Every": "10",
+        "Units": "Minutes",
+        "Times": "3"
+      },
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "POL_ING_COPY_RAW_PREMIUM_TRANSACTION-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "POL_ING_COPY_RAW_ENDORSEMENT": {
+      "Type": "Job:Command",
+      "Description": "COPY Guidewire PolicyCenter extract into ingestion_policy.raw_endorsement",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_ING_COPY_RAW_ENDORSEMENT -f copy/policy/copy_raw_endorsement.sql -d %%$ODATE -o ingestion_policy.raw_endorsement",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "Rerun": {
+        "Every": "10",
+        "Units": "Minutes",
+        "Times": "3"
+      },
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "POL_ING_COPY_RAW_ENDORSEMENT-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "POL_INT_LOAD_DIM_POLICY": {
+      "Type": "Job:Command",
+      "Description": "Load integration_policy.dim_policy",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_INT_LOAD_DIM_POLICY -f loads/integration/policy/load_dim_policy.sql -d %%$ODATE -o integration_policy.dim_policy",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "POL_ING_COPY_RAW_ENDORSEMENT-OK"
+          },
+          {
+            "Event": "POL_ING_COPY_RAW_POLICY-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "POL_INT_LOAD_DIM_POLICY-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "POL_INT_LOAD_POLICY_COVERAGE": {
+      "Type": "Job:Command",
+      "Description": "Load integration_policy.policy_coverage",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_INT_LOAD_POLICY_COVERAGE -f loads/integration/policy/load_policy_coverage.sql -d %%$ODATE -o integration_policy.policy_coverage",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "POL_ING_COPY_RAW_POLICY_COVERAGE-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "POL_INT_LOAD_POLICY_COVERAGE-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "POL_INT_LOAD_PREMIUM_TRANSACTION": {
+      "Type": "Job:Command",
+      "Description": "Load integration_policy.premium_transaction",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_INT_LOAD_PREMIUM_TRANSACTION -f loads/integration/policy/load_premium_transaction.sql -d %%$ODATE -o integration_policy.premium_transaction",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "POL_ING_COPY_RAW_PREMIUM_TRANSACTION-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "POL_INT_LOAD_PREMIUM_TRANSACTION-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "POL_INS_LOAD_WRITTEN_PREMIUM_MONTHLY": {
+      "Type": "Job:Command",
+      "Description": "Load insights_policy.written_premium_monthly",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_INS_LOAD_WRITTEN_PREMIUM_MONTHLY -f loads/insights/policy/load_written_premium_monthly.sql -d %%$ODATE -o insights_policy.written_premium_monthly",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "POL_INT_LOAD_DIM_POLICY-OK"
+          },
+          {
+            "Event": "POL_INT_LOAD_PREMIUM_TRANSACTION-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "POL_INS_LOAD_WRITTEN_PREMIUM_MONTHLY-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "POL_INS_LOAD_POLICY_INFORCE_SNAPSHOT": {
+      "Type": "Job:Command",
+      "Description": "Load insights_policy.policy_inforce_snapshot",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_INS_LOAD_POLICY_INFORCE_SNAPSHOT -f loads/insights/policy/load_policy_inforce_snapshot.sql -d %%$ODATE -o insights_policy.policy_inforce_snapshot",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "POL_INT_LOAD_DIM_POLICY-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "POL_INS_LOAD_POLICY_INFORCE_SNAPSHOT-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "POL_INS_UNLOAD_WRITTEN_PREMIUM_MONTHLY": {
+      "Type": "Job:Command",
+      "Description": "UNLOAD insights_policy.written_premium_monthly to S3",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j POL_INS_UNLOAD_WRITTEN_PREMIUM_MONTHLY -f unload/policy/unload_written_premium_monthly.sql -d %%$ODATE -o insights_policy.written_premium_monthly",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "POL_INS_LOAD_WRITTEN_PREMIUM_MONTHLY-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "POL_INS_UNLOAD_WRITTEN_PREMIUM_MONTHLY-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "POL_END_OF_DAY": {
+      "Type": "Job:Command",
+      "Description": "Insurance-Policy end-of-day marker",
+      "Command": "%%SCRIPT_HOME/bin/batch_control.sh checkpoint %%$ODATE POL_END_OF_DAY",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "POL_INS_LOAD_POLICY_INFORCE_SNAPSHOT-OK"
+          },
+          {
+            "Event": "POL_INS_UNLOAD_WRITTEN_PREMIUM_MONTHLY-OK"
+          },
+          {
+            "Event": "POL_INT_LOAD_POLICY_COVERAGE-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "POL_END_OF_DAY-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    }
+  }
+}

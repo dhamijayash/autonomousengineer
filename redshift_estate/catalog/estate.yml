@@ -1,0 +1,978 @@
+# Synthetic Redshift data warehouse estate for an insurer (INS_DWH).
+# Single source of truth for generated artefacts (DDL, COPY, UNLOAD, load scripts,
+# Control-M jobs, dependency graph). Views and stored procedures are hand-written
+# under redshift_estate/views and redshift_estate/procedures.
+estate:
+  name: INS_DWH
+  database: insdwh
+  region: ap-southeast-2
+  iam_role: ${REDSHIFT_IAM_ROLE}
+  landing_bucket: s3://insdwh-landing-prod
+  export_bucket: s3://insdwh-export-prod
+  config_bucket: s3://insdwh-config-prod
+  controlm:
+    server: ctm-prod-01
+    host: insdwh-batch-01
+    run_as: dwhbatch
+    application: INS_DWH
+    script_home: /opt/insdwh
+    schedule:
+      week_days: [MON, TUE, WED, THU, FRI, SAT, SUN]
+      from_time: "0130"
+
+control:
+  schema: etl_control
+  tables:
+    - name: batch_control
+      diststyle: ALL
+      sortkey: [business_date]
+      columns:
+        - batch_id BIGINT IDENTITY(1,1)
+        - business_date DATE NOT NULL
+        - batch_status VARCHAR(20) NOT NULL
+        - start_ts TIMESTAMP
+        - end_ts TIMESTAMP
+    - name: job_run_log
+      diststyle: EVEN
+      sortkey: [start_ts]
+      columns:
+        - run_id BIGINT IDENTITY(1,1)
+        - batch_id BIGINT
+        - business_date DATE
+        - job_name VARCHAR(64) NOT NULL
+        - object_name VARCHAR(256)
+        - run_status VARCHAR(20) NOT NULL
+        - rows_affected BIGINT
+        - start_ts TIMESTAMP
+        - end_ts TIMESTAMP
+        - error_message VARCHAR(4096)
+    - name: load_watermark
+      diststyle: ALL
+      columns:
+        - object_name VARCHAR(256) NOT NULL
+        - watermark_ts TIMESTAMP NOT NULL
+        - updated_ts TIMESTAMP
+
+subdomains:
+  # ---------------------------------------------------------------- CUSTOMER
+  customer:
+    code: CUS
+    title: Insurance-Customer
+    ingestion:
+      - name: raw_party
+        source_system: Salesforce CRM
+        format: csv
+        s3_prefix: customer/party/
+        distkey: party_id
+        sortkey: [updated_dt]
+        columns:
+          - party_id VARCHAR(20)
+          - party_type VARCHAR(10)
+          - first_name VARCHAR(100)
+          - last_name VARCHAR(100)
+          - org_name VARCHAR(256)
+          - date_of_birth VARCHAR(10)
+          - gender VARCHAR(1)
+          - tax_id VARCHAR(20)
+          - email VARCHAR(256)
+          - phone VARCHAR(30)
+          - status_cd VARCHAR(5)
+          - created_dt VARCHAR(30)
+          - updated_dt VARCHAR(30)
+      - name: raw_party_address
+        source_system: Salesforce CRM
+        format: csv
+        s3_prefix: customer/party_address/
+        distkey: party_id
+        sortkey: [party_id]
+        columns:
+          - address_id VARCHAR(20)
+          - party_id VARCHAR(20)
+          - address_type VARCHAR(10)
+          - line1 VARCHAR(256)
+          - line2 VARCHAR(256)
+          - city VARCHAR(100)
+          - state_cd VARCHAR(3)
+          - postcode VARCHAR(10)
+          - country_cd VARCHAR(2)
+          - is_primary VARCHAR(1)
+          - effective_dt VARCHAR(10)
+      - name: raw_party_consent
+        source_system: Marketing Consent Hub
+        format: json
+        s3_prefix: customer/party_consent/
+        distkey: party_id
+        sortkey: [consent_ts]
+        columns:
+          - party_id VARCHAR(20)
+          - channel VARCHAR(20)
+          - consent_flag VARCHAR(1)
+          - consent_ts TIMESTAMP
+          - attributes SUPER
+      - name: raw_broker
+        source_system: Broker Portal
+        format: csv
+        s3_prefix: customer/broker/
+        diststyle: ALL
+        columns:
+          - broker_id VARCHAR(20)
+          - broker_name VARCHAR(256)
+          - licence_no VARCHAR(30)
+          - agency_cd VARCHAR(10)
+          - region_cd VARCHAR(10)
+          - commission_tier VARCHAR(2)
+          - active_flag VARCHAR(1)
+          - onboard_dt VARCHAR(10)
+    integration:
+      - name: dim_customer
+        distkey: party_id
+        sortkey: [party_id, effective_from]
+        load: {type: procedure, procedure: sp_load_dim_customer}
+        view: v_dim_customer
+        depends_on: [ingestion_customer.raw_party, ingestion_customer.raw_party_address, ingestion_customer.raw_party_consent]
+        columns:
+          - customer_sk BIGINT IDENTITY(1,1)
+          - party_id VARCHAR(20) NOT NULL
+          - party_type VARCHAR(12)
+          - full_name VARCHAR(256)
+          - date_of_birth DATE
+          - age_band VARCHAR(10)
+          - gender VARCHAR(1)
+          - email VARCHAR(256)
+          - phone VARCHAR(30)
+          - primary_state_cd VARCHAR(3)
+          - primary_postcode VARCHAR(10)
+          - marketing_consent BOOLEAN
+          - customer_status VARCHAR(20)
+          - row_hash VARCHAR(32)
+          - effective_from TIMESTAMP
+          - effective_to TIMESTAMP
+          - is_current BOOLEAN
+      - name: customer_address
+        distkey: party_id
+        sortkey: [party_id]
+        load: {type: view, strategy: truncate_insert}
+        view: v_customer_address
+        depends_on: [ingestion_customer.raw_party_address]
+        columns:
+          - address_id VARCHAR(20)
+          - party_id VARCHAR(20)
+          - address_type VARCHAR(12)
+          - address_line VARCHAR(520)
+          - city VARCHAR(100)
+          - state_cd VARCHAR(3)
+          - postcode VARCHAR(10)
+          - country_cd VARCHAR(2)
+          - is_primary BOOLEAN
+          - effective_date DATE
+      - name: dim_broker
+        diststyle: ALL
+        load: {type: view, strategy: truncate_insert}
+        view: v_dim_broker
+        depends_on: [ingestion_customer.raw_broker]
+        columns:
+          - broker_id VARCHAR(20)
+          - broker_name VARCHAR(256)
+          - licence_no VARCHAR(30)
+          - agency_cd VARCHAR(10)
+          - region_cd VARCHAR(10)
+          - commission_tier SMALLINT
+          - is_active BOOLEAN
+          - onboard_date DATE
+    insights:
+      - name: customer_360
+        distkey: party_id
+        sortkey: [as_of_date]
+        load: {type: procedure, procedure: sp_load_customer_360}
+        view: v_customer_360
+        depends_on: [integration_customer.dim_customer, integration_policy.dim_policy, integration_policy.premium_transaction, integration_claims.claim]
+        unload: {format: parquet, partition_by: [as_of_date]}
+        columns:
+          - party_id VARCHAR(20)
+          - full_name VARCHAR(256)
+          - age_band VARCHAR(10)
+          - primary_state_cd VARCHAR(3)
+          - active_policy_count INTEGER
+          - total_written_premium NUMERIC(18,2)
+          - open_claim_count INTEGER
+          - total_claims_incurred NUMERIC(18,2)
+          - lifetime_loss_ratio NUMERIC(9,4)
+          - tenure_years INTEGER
+          - customer_segment VARCHAR(20)
+          - as_of_date DATE
+      - name: broker_performance
+        distkey: broker_id
+        sortkey: [month_start]
+        load: {type: view, strategy: truncate_insert}
+        view: v_broker_performance
+        depends_on: [integration_customer.dim_broker, integration_policy.dim_policy, integration_policy.premium_transaction, integration_claims.claim]
+        columns:
+          - broker_id VARCHAR(20)
+          - broker_name VARCHAR(256)
+          - region_cd VARCHAR(10)
+          - month_start DATE
+          - new_policies INTEGER
+          - gross_written_premium NUMERIC(18,2)
+          - claims_incurred NUMERIC(18,2)
+          - loss_ratio NUMERIC(9,4)
+          - rank_in_region INTEGER
+
+  # ---------------------------------------------------------------- POLICY
+  policy:
+    code: POL
+    title: Insurance-Policy
+    ingestion:
+      - name: raw_policy
+        source_system: Guidewire PolicyCenter
+        format: csv
+        delimiter: "|"
+        s3_prefix: policy/policy/
+        distkey: policy_no
+        sortkey: [updated_ts]
+        columns:
+          - policy_no VARCHAR(20)
+          - product_cd VARCHAR(5)
+          - party_id VARCHAR(20)
+          - broker_id VARCHAR(20)
+          - inception_dt VARCHAR(10)
+          - expiry_dt VARCHAR(10)
+          - status_cd VARCHAR(5)
+          - sum_insured NUMERIC(18,2)
+          - currency_cd VARCHAR(3)
+          - channel_cd VARCHAR(5)
+          - state_cd VARCHAR(3)
+          - source_system VARCHAR(20)
+          - updated_ts TIMESTAMP
+      - name: raw_policy_coverage
+        source_system: Guidewire PolicyCenter
+        format: parquet
+        s3_prefix: policy/policy_coverage/
+        distkey: policy_no
+        sortkey: [policy_no]
+        columns:
+          - policy_no VARCHAR(20)
+          - coverage_cd VARCHAR(10)
+          - coverage_desc VARCHAR(256)
+          - limit_amt NUMERIC(18,2)
+          - deductible_amt NUMERIC(18,2)
+          - premium_amt NUMERIC(18,2)
+          - effective_dt DATE
+          - expiry_dt DATE
+      - name: raw_premium_transaction
+        source_system: Guidewire BillingCenter
+        format: parquet
+        s3_prefix: policy/premium_transaction/
+        manifest: true
+        distkey: policy_no
+        sortkey: [txn_dt]
+        columns:
+          - txn_id VARCHAR(30)
+          - policy_no VARCHAR(20)
+          - txn_type VARCHAR(5)
+          - txn_dt DATE
+          - effective_dt DATE
+          - gross_premium NUMERIC(18,2)
+          - tax_amt NUMERIC(18,2)
+          - commission_amt NUMERIC(18,2)
+          - currency_cd VARCHAR(3)
+          - updated_ts TIMESTAMP
+      - name: raw_endorsement
+        source_system: Guidewire PolicyCenter
+        format: json
+        jsonpaths: true
+        s3_prefix: policy/endorsement/
+        distkey: policy_no
+        sortkey: [endorsement_dt]
+        columns:
+          - endorsement_id VARCHAR(30)
+          - policy_no VARCHAR(20)
+          - endorsement_type VARCHAR(20)
+          - endorsement_dt DATE
+          - premium_delta NUMERIC(18,2)
+          - payload SUPER
+    integration:
+      - name: dim_policy
+        distkey: policy_no
+        sortkey: [policy_no, effective_from]
+        load: {type: procedure, procedure: sp_load_dim_policy}
+        view: v_dim_policy
+        depends_on: [ingestion_policy.raw_policy, ingestion_policy.raw_endorsement]
+        columns:
+          - policy_sk BIGINT IDENTITY(1,1)
+          - policy_no VARCHAR(20) NOT NULL
+          - product_cd VARCHAR(5)
+          - product_line VARCHAR(20)
+          - party_id VARCHAR(20)
+          - broker_id VARCHAR(20)
+          - inception_date DATE
+          - expiry_date DATE
+          - policy_status VARCHAR(20)
+          - sum_insured NUMERIC(18,2)
+          - currency_cd VARCHAR(3)
+          - channel VARCHAR(20)
+          - state_cd VARCHAR(3)
+          - policy_term_months INTEGER
+          - endorsement_count INTEGER
+          - row_hash VARCHAR(32)
+          - effective_from TIMESTAMP
+          - effective_to TIMESTAMP
+          - is_current BOOLEAN
+      - name: policy_coverage
+        distkey: policy_no
+        sortkey: [policy_no]
+        load: {type: view, strategy: truncate_insert}
+        view: v_policy_coverage
+        depends_on: [ingestion_policy.raw_policy_coverage]
+        columns:
+          - policy_no VARCHAR(20)
+          - coverage_cd VARCHAR(10)
+          - coverage_desc VARCHAR(256)
+          - limit_amt NUMERIC(18,2)
+          - deductible_amt NUMERIC(18,2)
+          - annual_premium NUMERIC(18,2)
+          - effective_date DATE
+          - expiry_date DATE
+          - coverage_days INTEGER
+      - name: premium_transaction
+        distkey: policy_no
+        sortkey: [txn_date]
+        load: {type: procedure, procedure: sp_merge_premium_transaction}
+        view: v_premium_transaction
+        depends_on: [ingestion_policy.raw_premium_transaction]
+        columns:
+          - txn_id VARCHAR(30) NOT NULL
+          - policy_no VARCHAR(20)
+          - txn_type VARCHAR(20)
+          - txn_date DATE
+          - effective_date DATE
+          - accounting_period CHAR(6)
+          - gross_written_premium NUMERIC(18,2)
+          - tax_amt NUMERIC(18,2)
+          - commission_amt NUMERIC(18,2)
+          - net_premium NUMERIC(18,2)
+          - currency_cd VARCHAR(3)
+          - source_updated_ts TIMESTAMP
+    insights:
+      - name: written_premium_monthly
+        diststyle: EVEN
+        sortkey: [accounting_period]
+        load: {type: view, strategy: truncate_insert}
+        view: v_written_premium_monthly
+        depends_on: [integration_policy.premium_transaction, integration_policy.dim_policy]
+        unload: {format: parquet, partition_by: [accounting_period]}
+        columns:
+          - accounting_period CHAR(6)
+          - product_line VARCHAR(20)
+          - state_cd VARCHAR(3)
+          - channel VARCHAR(20)
+          - policy_count INTEGER
+          - gross_written_premium NUMERIC(18,2)
+          - net_premium NUMERIC(18,2)
+          - commission_amt NUMERIC(18,2)
+          - avg_premium NUMERIC(18,2)
+          - gwp_yoy_growth_pct NUMERIC(9,4)
+      - name: policy_inforce_snapshot
+        diststyle: EVEN
+        sortkey: [snapshot_date]
+        load: {type: view, strategy: delete_insert, key: snapshot_date}
+        view: v_policy_inforce_snapshot
+        depends_on: [integration_policy.dim_policy]
+        columns:
+          - snapshot_date DATE
+          - product_line VARCHAR(20)
+          - state_cd VARCHAR(3)
+          - inforce_count INTEGER
+          - total_sum_insured NUMERIC(18,2)
+          - avg_term_months NUMERIC(9,2)
+
+  # ---------------------------------------------------------------- CLAIMS
+  claims:
+    code: CLM
+    title: Insurance-Claims
+    ingestion:
+      - name: raw_claim_header
+        source_system: Guidewire ClaimCenter
+        format: json
+        s3_prefix: claims/claim_header/
+        distkey: claim_no
+        sortkey: [updated_ts]
+        columns:
+          - claim_no VARCHAR(20)
+          - policy_no VARCHAR(20)
+          - loss_dt DATE
+          - reported_dt DATE
+          - claim_status VARCHAR(10)
+          - loss_cause_cd VARCHAR(10)
+          - loss_state_cd VARCHAR(3)
+          - claimant_party_id VARCHAR(20)
+          - adjuster_id VARCHAR(20)
+          - catastrophe_cd VARCHAR(10)
+          - description VARCHAR(4000)
+          - updated_ts TIMESTAMP
+      - name: raw_claim_transaction
+        source_system: Guidewire ClaimCenter
+        format: csv
+        s3_prefix: claims/claim_transaction/
+        manifest: true
+        distkey: claim_no
+        sortkey: [txn_dt]
+        columns:
+          - claim_txn_id VARCHAR(30)
+          - claim_no VARCHAR(20)
+          - txn_type VARCHAR(5)
+          - txn_dt DATE
+          - amount NUMERIC(18,2)
+          - currency_cd VARCHAR(3)
+          - payee_party_id VARCHAR(20)
+      - name: raw_claim_reserve
+        source_system: Guidewire ClaimCenter
+        format: csv
+        s3_prefix: claims/claim_reserve/
+        distkey: claim_no
+        sortkey: [valuation_dt]
+        columns:
+          - claim_no VARCHAR(20)
+          - reserve_type VARCHAR(10)
+          - reserve_amt NUMERIC(18,2)
+          - valuation_dt DATE
+      - name: raw_catastrophe_event
+        source_system: Cat Modelling (RMS)
+        format: csv
+        s3_prefix: claims/catastrophe_event/
+        diststyle: ALL
+        columns:
+          - cat_cd VARCHAR(10)
+          - cat_name VARCHAR(256)
+          - event_start_dt DATE
+          - event_end_dt DATE
+          - region VARCHAR(50)
+    integration:
+      - name: claim
+        distkey: claim_no
+        sortkey: [loss_date]
+        load: {type: procedure, procedure: sp_merge_claim}
+        view: v_claim
+        depends_on: [ingestion_claims.raw_claim_header, ingestion_claims.raw_claim_transaction, ingestion_claims.raw_claim_reserve, ingestion_claims.raw_catastrophe_event]
+        columns:
+          - claim_no VARCHAR(20) NOT NULL
+          - policy_no VARCHAR(20)
+          - loss_date DATE
+          - reported_date DATE
+          - report_lag_days INTEGER
+          - claim_status VARCHAR(20)
+          - loss_cause VARCHAR(30)
+          - loss_state_cd VARCHAR(3)
+          - claimant_party_id VARCHAR(20)
+          - adjuster_id VARCHAR(20)
+          - catastrophe_cd VARCHAR(10)
+          - catastrophe_name VARCHAR(256)
+          - is_catastrophe BOOLEAN
+          - total_paid NUMERIC(18,2)
+          - total_reserve NUMERIC(18,2)
+          - total_recovery NUMERIC(18,2)
+          - total_incurred NUMERIC(18,2)
+          - is_open BOOLEAN
+          - source_updated_ts TIMESTAMP
+      - name: claim_transaction
+        distkey: claim_no
+        sortkey: [txn_date]
+        load: {type: view, strategy: delete_insert, key: txn_date}
+        view: v_claim_transaction
+        depends_on: [ingestion_claims.raw_claim_transaction]
+        columns:
+          - claim_txn_id VARCHAR(30)
+          - claim_no VARCHAR(20)
+          - txn_type VARCHAR(20)
+          - txn_date DATE
+          - accounting_period CHAR(6)
+          - paid_amt NUMERIC(18,2)
+          - reserve_movement_amt NUMERIC(18,2)
+          - recovery_amt NUMERIC(18,2)
+          - currency_cd VARCHAR(3)
+      - name: claim_reserve_snapshot
+        distkey: claim_no
+        sortkey: [valuation_date]
+        load: {type: view, strategy: delete_insert, key: valuation_date}
+        view: v_claim_reserve_snapshot
+        depends_on: [ingestion_claims.raw_claim_reserve]
+        columns:
+          - claim_no VARCHAR(20)
+          - valuation_date DATE
+          - indemnity_reserve NUMERIC(18,2)
+          - expense_reserve NUMERIC(18,2)
+          - total_reserve NUMERIC(18,2)
+    insights:
+      - name: claims_kpi_daily
+        diststyle: EVEN
+        sortkey: [kpi_date]
+        load: {type: procedure, procedure: sp_load_claims_kpi_daily}
+        view: v_claims_kpi_daily
+        depends_on: [integration_claims.claim, integration_policy.dim_policy]
+        unload: {format: parquet, partition_by: [kpi_date]}
+        columns:
+          - kpi_date DATE
+          - product_line VARCHAR(20)
+          - loss_state_cd VARCHAR(3)
+          - new_claims INTEGER
+          - closed_claims INTEGER
+          - open_claims INTEGER
+          - paid_amt NUMERIC(18,2)
+          - incurred_amt NUMERIC(18,2)
+          - avg_report_lag_days NUMERIC(9,2)
+          - cat_claim_pct NUMERIC(9,4)
+      - name: claims_loss_triangle
+        diststyle: EVEN
+        sortkey: [product_line, accident_year]
+        load: {type: view, strategy: truncate_insert}
+        view: v_claims_loss_triangle
+        depends_on: [integration_claims.claim, integration_claims.claim_transaction, integration_policy.dim_policy]
+        columns:
+          - product_line VARCHAR(20)
+          - accident_year INTEGER
+          - development_month INTEGER
+          - incremental_paid NUMERIC(18,2)
+          - cumulative_paid NUMERIC(18,2)
+
+  # ---------------------------------------------------------------- FINANCE
+  finance:
+    code: FIN
+    title: Insurance-Finance
+    ingestion:
+      - name: raw_gl_journal
+        source_system: Oracle EBS General Ledger
+        format: csv
+        gzip: true
+        s3_prefix: finance/gl_journal/
+        distkey: account_cd
+        sortkey: [posting_dt]
+        columns:
+          - journal_id VARCHAR(30)
+          - journal_line_no INTEGER
+          - account_cd VARCHAR(20)
+          - cost_centre_cd VARCHAR(10)
+          - posting_dt DATE
+          - period_cd VARCHAR(7)
+          - debit_amt NUMERIC(18,2)
+          - credit_amt NUMERIC(18,2)
+          - currency_cd VARCHAR(3)
+          - source_ref VARCHAR(50)
+          - description VARCHAR(512)
+      - name: raw_gl_account
+        source_system: Oracle EBS General Ledger
+        format: csv
+        s3_prefix: finance/gl_account/
+        diststyle: ALL
+        columns:
+          - account_cd VARCHAR(20)
+          - account_name VARCHAR(256)
+          - account_type VARCHAR(20)
+          - parent_account_cd VARCHAR(20)
+          - is_active VARCHAR(1)
+      - name: raw_reinsurance_treaty
+        source_system: SICS Reinsurance
+        format: parquet
+        s3_prefix: finance/reinsurance_treaty/
+        diststyle: ALL
+        columns:
+          - treaty_id VARCHAR(20)
+          - treaty_type VARCHAR(5)
+          - reinsurer_name VARCHAR(256)
+          - product_cd VARCHAR(5)
+          - cession_pct NUMERIC(9,4)
+          - retention_amt NUMERIC(18,2)
+          - limit_amt NUMERIC(18,2)
+          - start_dt DATE
+          - end_dt DATE
+      - name: raw_fx_rate
+        source_system: Treasury (Bloomberg)
+        format: csv
+        s3_prefix: finance/fx_rate/
+        diststyle: ALL
+        columns:
+          - currency_cd VARCHAR(3)
+          - rate_dt DATE
+          - rate_to_aud NUMERIC(18,8)
+    integration:
+      - name: gl_journal_line
+        distkey: account_cd
+        sortkey: [posting_date]
+        load: {type: procedure, procedure: sp_load_gl_journal_line}
+        view: v_gl_journal_line
+        depends_on: [ingestion_finance.raw_gl_journal, ingestion_finance.raw_fx_rate, integration_finance.dim_gl_account]
+        columns:
+          - journal_id VARCHAR(30)
+          - journal_line_no INTEGER
+          - account_cd VARCHAR(20)
+          - account_type VARCHAR(20)
+          - cost_centre_cd VARCHAR(10)
+          - posting_date DATE
+          - accounting_period CHAR(6)
+          - amount_local NUMERIC(18,2)
+          - currency_cd VARCHAR(3)
+          - fx_rate NUMERIC(18,8)
+          - amount_aud NUMERIC(18,2)
+          - source_ref VARCHAR(50)
+      - name: dim_gl_account
+        diststyle: ALL
+        load: {type: view, strategy: truncate_insert}
+        view: v_dim_gl_account
+        depends_on: [ingestion_finance.raw_gl_account]
+        columns:
+          - account_cd VARCHAR(20)
+          - account_name VARCHAR(256)
+          - account_type VARCHAR(20)
+          - parent_account_cd VARCHAR(20)
+          - account_level INTEGER
+          - account_path VARCHAR(1024)
+          - is_active BOOLEAN
+      - name: reinsurance_cession
+        diststyle: EVEN
+        sortkey: [accounting_period]
+        load: {type: view, strategy: truncate_insert}
+        view: v_reinsurance_cession
+        depends_on: [ingestion_finance.raw_reinsurance_treaty, integration_policy.premium_transaction, integration_policy.dim_policy, integration_claims.claim_transaction, integration_claims.claim]
+        columns:
+          - treaty_id VARCHAR(20)
+          - treaty_type VARCHAR(5)
+          - reinsurer_name VARCHAR(256)
+          - product_line VARCHAR(20)
+          - accounting_period CHAR(6)
+          - ceded_premium NUMERIC(18,2)
+          - ceded_claims NUMERIC(18,2)
+    insights:
+      - name: loss_ratio_monthly
+        diststyle: EVEN
+        sortkey: [accounting_period]
+        load: {type: procedure, procedure: sp_load_loss_ratio_monthly}
+        view: v_loss_ratio_monthly
+        depends_on: [integration_policy.premium_transaction, integration_policy.dim_policy, integration_claims.claim_transaction, integration_claims.claim, integration_finance.reinsurance_cession]
+        unload: {format: parquet, partition_by: [accounting_period]}
+        columns:
+          - accounting_period CHAR(6)
+          - product_line VARCHAR(20)
+          - gross_written_premium NUMERIC(18,2)
+          - gross_incurred NUMERIC(18,2)
+          - ceded_premium NUMERIC(18,2)
+          - ceded_claims NUMERIC(18,2)
+          - net_premium NUMERIC(18,2)
+          - net_incurred NUMERIC(18,2)
+          - gross_loss_ratio NUMERIC(9,4)
+          - net_loss_ratio NUMERIC(9,4)
+      - name: combined_ratio_quarterly
+        diststyle: EVEN
+        sortkey: [fiscal_quarter]
+        load: {type: view, strategy: truncate_insert}
+        view: v_combined_ratio_quarterly
+        depends_on: [insights_finance.loss_ratio_monthly, integration_finance.gl_journal_line]
+        unload: {format: csv, partition_by: []}
+        columns:
+          - fiscal_quarter VARCHAR(7)
+          - product_line VARCHAR(20)
+          - net_premium NUMERIC(18,2)
+          - net_incurred NUMERIC(18,2)
+          - allocated_expenses NUMERIC(18,2)
+          - loss_ratio NUMERIC(9,4)
+          - expense_ratio NUMERIC(9,4)
+          - combined_ratio NUMERIC(9,4)
+
+  # ---------------------------------------------------------------- CORPORATE
+  corporate:
+    code: COR
+    title: Insurance-Corporate
+    ingestion:
+      - name: raw_employee
+        source_system: Workday HCM
+        format: csv
+        s3_prefix: corporate/employee/
+        distkey: employee_id
+        sortkey: [employee_id]
+        columns:
+          - employee_id VARCHAR(20)
+          - first_name VARCHAR(100)
+          - last_name VARCHAR(100)
+          - email VARCHAR(256)
+          - org_unit_id VARCHAR(20)
+          - cost_centre_cd VARCHAR(10)
+          - job_title VARCHAR(100)
+          - grade VARCHAR(5)
+          - hire_dt DATE
+          - termination_dt DATE
+          - manager_id VARCHAR(20)
+          - annual_salary NUMERIC(18,2)
+          - employment_type VARCHAR(10)
+      - name: raw_org_unit
+        source_system: Workday HCM
+        format: csv
+        s3_prefix: corporate/org_unit/
+        diststyle: ALL
+        columns:
+          - org_unit_id VARCHAR(20)
+          - org_unit_name VARCHAR(256)
+          - parent_org_unit_id VARCHAR(20)
+          - division VARCHAR(50)
+          - head_employee_id VARCHAR(20)
+      - name: raw_cost_centre
+        source_system: Oracle EBS General Ledger
+        format: csv
+        s3_prefix: corporate/cost_centre/
+        diststyle: ALL
+        columns:
+          - cost_centre_cd VARCHAR(10)
+          - cost_centre_name VARCHAR(256)
+          - org_unit_id VARCHAR(20)
+          - budget_owner_id VARCHAR(20)
+          - annual_budget NUMERIC(18,2)
+    integration:
+      - name: dim_employee
+        distkey: employee_id
+        sortkey: [employee_id]
+        load: {type: view, strategy: truncate_insert}
+        view: v_dim_employee
+        depends_on: [ingestion_corporate.raw_employee]
+        columns:
+          - employee_id VARCHAR(20)
+          - full_name VARCHAR(256)
+          - email VARCHAR(256)
+          - org_unit_id VARCHAR(20)
+          - cost_centre_cd VARCHAR(10)
+          - job_title VARCHAR(100)
+          - grade VARCHAR(5)
+          - hire_date DATE
+          - termination_date DATE
+          - is_active BOOLEAN
+          - tenure_years NUMERIC(9,2)
+          - manager_id VARCHAR(20)
+          - salary_band VARCHAR(10)
+      - name: dim_org_unit
+        diststyle: ALL
+        load: {type: view, strategy: truncate_insert}
+        view: v_dim_org_unit
+        depends_on: [ingestion_corporate.raw_org_unit]
+        columns:
+          - org_unit_id VARCHAR(20)
+          - org_unit_name VARCHAR(256)
+          - parent_org_unit_id VARCHAR(20)
+          - division VARCHAR(50)
+          - org_level INTEGER
+          - org_path VARCHAR(2048)
+      - name: dim_cost_centre
+        diststyle: ALL
+        load: {type: view, strategy: truncate_insert}
+        view: v_dim_cost_centre
+        depends_on: [ingestion_corporate.raw_cost_centre, ingestion_corporate.raw_org_unit]
+        columns:
+          - cost_centre_cd VARCHAR(10)
+          - cost_centre_name VARCHAR(256)
+          - org_unit_id VARCHAR(20)
+          - division VARCHAR(50)
+          - annual_budget NUMERIC(18,2)
+          - monthly_budget NUMERIC(18,2)
+    insights:
+      - name: headcount_by_unit
+        diststyle: EVEN
+        sortkey: [snapshot_date]
+        load: {type: view, strategy: delete_insert, key: snapshot_date}
+        view: v_headcount_by_unit
+        depends_on: [integration_corporate.dim_employee, integration_corporate.dim_org_unit]
+        columns:
+          - snapshot_date DATE
+          - division VARCHAR(50)
+          - org_unit_name VARCHAR(256)
+          - active_headcount INTEGER
+          - new_hires_ytd INTEGER
+          - leavers_ytd INTEGER
+          - attrition_rate_pct NUMERIC(9,4)
+          - avg_tenure_years NUMERIC(9,2)
+      - name: expense_by_cost_centre
+        diststyle: EVEN
+        sortkey: [accounting_period]
+        load: {type: view, strategy: truncate_insert}
+        view: v_expense_by_cost_centre
+        depends_on: [integration_finance.gl_journal_line, integration_corporate.dim_cost_centre]
+        columns:
+          - accounting_period CHAR(6)
+          - cost_centre_cd VARCHAR(10)
+          - cost_centre_name VARCHAR(256)
+          - division VARCHAR(50)
+          - actual_expense NUMERIC(18,2)
+          - monthly_budget NUMERIC(18,2)
+          - variance_amt NUMERIC(18,2)
+          - variance_pct NUMERIC(9,4)
+
+  # ---------------------------------------------------------------- LEGAL & RISK
+  legal_risk:
+    code: LGR
+    title: Insurance-Legal & Risk
+    ingestion:
+      - name: raw_litigation_case
+        source_system: Legal Case Management (Mitratech)
+        format: csv
+        s3_prefix: legal_risk/litigation_case/
+        distkey: claim_no
+        sortkey: [filed_dt]
+        columns:
+          - case_id VARCHAR(20)
+          - claim_no VARCHAR(20)
+          - court_name VARCHAR(256)
+          - case_type VARCHAR(30)
+          - filed_dt DATE
+          - case_status VARCHAR(20)
+          - plaintiff_counsel VARCHAR(256)
+          - defence_firm VARCHAR(256)
+          - estimated_exposure NUMERIC(18,2)
+          - settled_amt NUMERIC(18,2)
+          - closed_dt DATE
+      - name: raw_fraud_alert
+        source_system: SAS Fraud Framework
+        format: json
+        s3_prefix: legal_risk/fraud_alert/
+        distkey: claim_no
+        sortkey: [alert_ts]
+        columns:
+          - alert_id VARCHAR(30)
+          - claim_no VARCHAR(20)
+          - rule_cd VARCHAR(20)
+          - score NUMERIC(9,4)
+          - alert_ts TIMESTAMP
+          - disposition VARCHAR(20)
+          - investigator_id VARCHAR(20)
+          - details SUPER
+      - name: raw_regulatory_breach
+        source_system: GRC Platform (ServiceNow IRM)
+        format: csv
+        s3_prefix: legal_risk/regulatory_breach/
+        diststyle: ALL
+        columns:
+          - breach_id VARCHAR(20)
+          - regulator VARCHAR(10)
+          - breach_type VARCHAR(50)
+          - identified_dt DATE
+          - reported_dt DATE
+          - severity VARCHAR(10)
+          - breach_status VARCHAR(20)
+          - remediation_cost NUMERIC(18,2)
+          - owner_employee_id VARCHAR(20)
+          - org_unit_id VARCHAR(20)
+      - name: raw_risk_register
+        source_system: GRC Platform (ServiceNow IRM)
+        format: parquet
+        s3_prefix: legal_risk/risk_register/
+        diststyle: ALL
+        columns:
+          - risk_id VARCHAR(20)
+          - risk_title VARCHAR(256)
+          - risk_category VARCHAR(30)
+          - org_unit_id VARCHAR(20)
+          - inherent_likelihood SMALLINT
+          - inherent_impact SMALLINT
+          - residual_likelihood SMALLINT
+          - residual_impact SMALLINT
+          - control_effectiveness VARCHAR(20)
+          - owner_employee_id VARCHAR(20)
+          - review_dt DATE
+    integration:
+      - name: litigation_case
+        distkey: claim_no
+        sortkey: [filed_date]
+        load: {type: view, strategy: truncate_insert}
+        view: v_litigation_case
+        depends_on: [ingestion_legal_risk.raw_litigation_case]
+        columns:
+          - case_id VARCHAR(20)
+          - claim_no VARCHAR(20)
+          - case_type VARCHAR(30)
+          - filed_date DATE
+          - case_status VARCHAR(20)
+          - is_open BOOLEAN
+          - estimated_exposure NUMERIC(18,2)
+          - settled_amt NUMERIC(18,2)
+          - days_open INTEGER
+          - defence_firm VARCHAR(256)
+      - name: fraud_alert
+        distkey: claim_no
+        sortkey: [alert_ts]
+        load: {type: procedure, procedure: sp_merge_fraud_alert}
+        view: v_fraud_alert
+        depends_on: [ingestion_legal_risk.raw_fraud_alert]
+        columns:
+          - alert_id VARCHAR(30) NOT NULL
+          - claim_no VARCHAR(20)
+          - rule_cd VARCHAR(20)
+          - fraud_score NUMERIC(9,4)
+          - score_band VARCHAR(10)
+          - alert_ts TIMESTAMP
+          - disposition VARCHAR(20)
+          - is_confirmed_fraud BOOLEAN
+          - investigator_id VARCHAR(20)
+          - detection_channel VARCHAR(30)
+      - name: regulatory_breach
+        diststyle: ALL
+        load: {type: view, strategy: truncate_insert}
+        view: v_regulatory_breach
+        depends_on: [ingestion_legal_risk.raw_regulatory_breach, integration_corporate.dim_org_unit]
+        columns:
+          - breach_id VARCHAR(20)
+          - regulator VARCHAR(10)
+          - breach_type VARCHAR(50)
+          - identified_date DATE
+          - reported_date DATE
+          - days_to_report INTEGER
+          - is_late_report BOOLEAN
+          - severity VARCHAR(10)
+          - breach_status VARCHAR(20)
+          - is_open BOOLEAN
+          - remediation_cost NUMERIC(18,2)
+          - division VARCHAR(50)
+      - name: risk_register
+        diststyle: ALL
+        load: {type: view, strategy: truncate_insert}
+        view: v_risk_register
+        depends_on: [ingestion_legal_risk.raw_risk_register, integration_corporate.dim_org_unit, integration_corporate.dim_employee]
+        columns:
+          - risk_id VARCHAR(20)
+          - risk_title VARCHAR(256)
+          - risk_category VARCHAR(30)
+          - org_unit_id VARCHAR(20)
+          - division VARCHAR(50)
+          - inherent_score SMALLINT
+          - residual_score SMALLINT
+          - risk_rating VARCHAR(10)
+          - control_effectiveness VARCHAR(20)
+          - owner_employee_id VARCHAR(20)
+          - owner_name VARCHAR(256)
+          - review_date DATE
+          - is_overdue_review BOOLEAN
+    insights:
+      - name: claims_fraud_exposure
+        diststyle: EVEN
+        sortkey: [month_start]
+        load: {type: procedure, procedure: sp_load_claims_fraud_exposure}
+        view: v_claims_fraud_exposure
+        depends_on: [integration_claims.claim, integration_legal_risk.fraud_alert, integration_legal_risk.litigation_case, integration_policy.dim_policy]
+        unload: {format: parquet, partition_by: [month_start]}
+        columns:
+          - month_start DATE
+          - product_line VARCHAR(20)
+          - loss_cause VARCHAR(30)
+          - claims_reported INTEGER
+          - alerts_raised INTEGER
+          - confirmed_fraud INTEGER
+          - fraud_rate_pct NUMERIC(9,4)
+          - confirmed_fraud_incurred NUMERIC(18,2)
+          - litigated_claims INTEGER
+          - litigation_exposure NUMERIC(18,2)
+      - name: regulatory_risk_dashboard
+        diststyle: EVEN
+        sortkey: [as_of_date]
+        load: {type: view, strategy: delete_insert, key: as_of_date}
+        view: v_regulatory_risk_dashboard
+        depends_on: [integration_legal_risk.risk_register, integration_legal_risk.regulatory_breach]
+        unload: {format: csv, partition_by: []}
+        columns:
+          - as_of_date DATE
+          - division VARCHAR(50)
+          - high_risks INTEGER
+          - overdue_reviews INTEGER
+          - open_breaches INTEGER
+          - late_reports_ytd INTEGER
+          - remediation_cost_ytd NUMERIC(18,2)

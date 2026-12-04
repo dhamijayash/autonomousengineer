@@ -1,0 +1,451 @@
+{
+  "INS_DWH_CUSTOMER": {
+    "Type": "Folder",
+    "ControlmServer": "ctm-prod-01",
+    "Application": "INS_DWH",
+    "SubApplication": "CUSTOMER",
+    "Description": "Insurance-Customer - Redshift INS_DWH daily batch",
+    "RunAs": "dwhbatch",
+    "Variables": [
+      {
+        "SCRIPT_HOME": "/opt/insdwh"
+      }
+    ],
+    "When": {
+      "WeekDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "FromTime": "0130"
+    },
+    "CUS_ING_COPY_RAW_PARTY": {
+      "Type": "Job:Command",
+      "Description": "COPY Salesforce CRM extract into ingestion_customer.raw_party",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_ING_COPY_RAW_PARTY -f copy/customer/copy_raw_party.sql -d %%$ODATE -o ingestion_customer.raw_party",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "Rerun": {
+        "Every": "10",
+        "Units": "Minutes",
+        "Times": "3"
+      },
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CUS_ING_COPY_RAW_PARTY-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CUS_ING_COPY_RAW_PARTY_ADDRESS": {
+      "Type": "Job:Command",
+      "Description": "COPY Salesforce CRM extract into ingestion_customer.raw_party_address",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_ING_COPY_RAW_PARTY_ADDRESS -f copy/customer/copy_raw_party_address.sql -d %%$ODATE -o ingestion_customer.raw_party_address",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "Rerun": {
+        "Every": "10",
+        "Units": "Minutes",
+        "Times": "3"
+      },
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CUS_ING_COPY_RAW_PARTY_ADDRESS-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CUS_ING_COPY_RAW_PARTY_CONSENT": {
+      "Type": "Job:Command",
+      "Description": "COPY Marketing Consent Hub extract into ingestion_customer.raw_party_consent",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_ING_COPY_RAW_PARTY_CONSENT -f copy/customer/copy_raw_party_consent.sql -d %%$ODATE -o ingestion_customer.raw_party_consent",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "Rerun": {
+        "Every": "10",
+        "Units": "Minutes",
+        "Times": "3"
+      },
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CUS_ING_COPY_RAW_PARTY_CONSENT-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CUS_ING_COPY_RAW_BROKER": {
+      "Type": "Job:Command",
+      "Description": "COPY Broker Portal extract into ingestion_customer.raw_broker",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_ING_COPY_RAW_BROKER -f copy/customer/copy_raw_broker.sql -d %%$ODATE -o ingestion_customer.raw_broker",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "Rerun": {
+        "Every": "10",
+        "Units": "Minutes",
+        "Times": "3"
+      },
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "INS_DWH_OPEN_BATCH-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CUS_ING_COPY_RAW_BROKER-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CUS_INT_LOAD_DIM_CUSTOMER": {
+      "Type": "Job:Command",
+      "Description": "Load integration_customer.dim_customer",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_INT_LOAD_DIM_CUSTOMER -f loads/integration/customer/load_dim_customer.sql -d %%$ODATE -o integration_customer.dim_customer",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CUS_ING_COPY_RAW_PARTY-OK"
+          },
+          {
+            "Event": "CUS_ING_COPY_RAW_PARTY_ADDRESS-OK"
+          },
+          {
+            "Event": "CUS_ING_COPY_RAW_PARTY_CONSENT-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CUS_INT_LOAD_DIM_CUSTOMER-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CUS_INT_LOAD_CUSTOMER_ADDRESS": {
+      "Type": "Job:Command",
+      "Description": "Load integration_customer.customer_address",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_INT_LOAD_CUSTOMER_ADDRESS -f loads/integration/customer/load_customer_address.sql -d %%$ODATE -o integration_customer.customer_address",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CUS_ING_COPY_RAW_PARTY_ADDRESS-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CUS_INT_LOAD_CUSTOMER_ADDRESS-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CUS_INT_LOAD_DIM_BROKER": {
+      "Type": "Job:Command",
+      "Description": "Load integration_customer.dim_broker",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_INT_LOAD_DIM_BROKER -f loads/integration/customer/load_dim_broker.sql -d %%$ODATE -o integration_customer.dim_broker",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CUS_ING_COPY_RAW_BROKER-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CUS_INT_LOAD_DIM_BROKER-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CUS_INS_LOAD_CUSTOMER_360": {
+      "Type": "Job:Command",
+      "Description": "Load insights_customer.customer_360",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_INS_LOAD_CUSTOMER_360 -f loads/insights/customer/load_customer_360.sql -d %%$ODATE -o insights_customer.customer_360",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CLM_INT_LOAD_CLAIM-OK"
+          },
+          {
+            "Event": "CUS_INT_LOAD_DIM_CUSTOMER-OK"
+          },
+          {
+            "Event": "POL_INT_LOAD_DIM_POLICY-OK"
+          },
+          {
+            "Event": "POL_INT_LOAD_PREMIUM_TRANSACTION-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CUS_INS_LOAD_CUSTOMER_360-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CUS_INS_LOAD_BROKER_PERFORMANCE": {
+      "Type": "Job:Command",
+      "Description": "Load insights_customer.broker_performance",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_INS_LOAD_BROKER_PERFORMANCE -f loads/insights/customer/load_broker_performance.sql -d %%$ODATE -o insights_customer.broker_performance",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CLM_INT_LOAD_CLAIM-OK"
+          },
+          {
+            "Event": "CUS_INT_LOAD_DIM_BROKER-OK"
+          },
+          {
+            "Event": "POL_INT_LOAD_DIM_POLICY-OK"
+          },
+          {
+            "Event": "POL_INT_LOAD_PREMIUM_TRANSACTION-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CUS_INS_LOAD_BROKER_PERFORMANCE-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CUS_INS_UNLOAD_CUSTOMER_360": {
+      "Type": "Job:Command",
+      "Description": "UNLOAD insights_customer.customer_360 to S3",
+      "Command": "%%SCRIPT_HOME/bin/run_redshift_sql.sh -j CUS_INS_UNLOAD_CUSTOMER_360 -f unload/customer/unload_customer_360.sql -d %%$ODATE -o insights_customer.customer_360",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CUS_INS_LOAD_CUSTOMER_360-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CUS_INS_UNLOAD_CUSTOMER_360-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    },
+    "CUS_END_OF_DAY": {
+      "Type": "Job:Command",
+      "Description": "Insurance-Customer end-of-day marker",
+      "Command": "%%SCRIPT_HOME/bin/batch_control.sh checkpoint %%$ODATE CUS_END_OF_DAY",
+      "Host": "insdwh-batch-01",
+      "RunAs": "dwhbatch",
+      "WaitForEvents": {
+        "Type": "WaitForEvents",
+        "Events": [
+          {
+            "Event": "CUS_INS_LOAD_BROKER_PERFORMANCE-OK"
+          },
+          {
+            "Event": "CUS_INS_UNLOAD_CUSTOMER_360-OK"
+          },
+          {
+            "Event": "CUS_INT_LOAD_CUSTOMER_ADDRESS-OK"
+          }
+        ]
+      },
+      "AddEvents": {
+        "Type": "AddEvents",
+        "Events": [
+          {
+            "Event": "CUS_END_OF_DAY-OK"
+          }
+        ]
+      },
+      "IfNotOk": {
+        "Type": "If:CompletionStatus",
+        "CompletionStatus": "NOTOK",
+        "MailSupport": {
+          "Type": "Action:Mail",
+          "To": "insdwh-support@example-insurer.com.au",
+          "Subject": "%%JOBNAME failed (ODATE %%$ODATE)",
+          "Message": "See etl_control.job_run_log and job output.",
+          "Urgency": "Urgent"
+        }
+      }
+    }
+  }
+}
