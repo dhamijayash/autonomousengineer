@@ -95,6 +95,12 @@ def test_templater_rewrites_relations_and_udfs():
     assert "other.t" in tr.sql
 
 
+def test_super_navigation_becomes_json_path():
+    tr = to_databricks("SELECT f.details.detection.channel::VARCHAR(30) AS c FROM t f",
+                       Templater(lambda _: None, {}, {"details"}), pretty=False)
+    assert "CAST(f.details:detection.channel AS STRING)" in tr.sql
+
+
 def test_business_date_placeholder():
     assert expression_to_databricks("d = __business_date__") == "d = {{ business_date() }}"
 

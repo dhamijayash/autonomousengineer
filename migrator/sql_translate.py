@@ -88,12 +88,25 @@ def _string_casts(node: exp.Expression) -> exp.Expression:
     return node
 
 
+def _super_path(node: exp.Column, super_columns: set[str]) -> exp.Expression | None:
+    """Redshift SUPER navigation (alias.col.a.b) -> Databricks JSON path (alias.col:a.b), valid on STRING and VARIANT."""
+    parts = [p.name for p in (node.args.get("catalog"), node.args.get("db"), node.args.get("table"), node.this) if p]
+    for i, part in enumerate(parts[:-1]):
+        if part in super_columns:
+            base = exp.column(part, table=parts[i - 1] if i else None)
+            keys = [exp.JSONPathKey(this=k) for k in parts[i + 1:]]
+            return exp.JSONExtract(this=base, expression=exp.JSONPath(expressions=[exp.JSONPathRoot(), *keys]))
+    return None
+
+
 class Templater:
     """Swaps table references and UDF calls for placeholders, restored as Jinja after generation."""
 
-    def __init__(self, resolve_table: Callable[[str], str | None], macros: dict[str, str]):
+    def __init__(self, resolve_table: Callable[[str], str | None], macros: dict[str, str],
+                 super_columns: set[str] | None = None):
         self.resolve_table = resolve_table
         self.macros = macros          # "schema.func" -> macro name
+        self.super_columns = super_columns or set()
         self.slots: dict[str, str] = {}
 
     def _slot(self, jinja: str) -> str:
@@ -114,6 +127,10 @@ class Templater:
             if fqn in self.macros:
                 args = ", ".join(repr(a.sql("databricks")) for a in node.expression.expressions)
                 return exp.column(self._slot(f"{{{{ {self.macros[fqn]}({args}) }}}}"))
+        if isinstance(node, exp.Column) and self.super_columns:
+            path = _super_path(node, self.super_columns)
+            if path is not None:
+                return path
         if isinstance(node, exp.Column) and node.name == "__business_date__":
             return exp.column(self._slot("{{ business_date() }}"))
         return node

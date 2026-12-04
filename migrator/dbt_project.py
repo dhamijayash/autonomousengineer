@@ -73,6 +73,7 @@ class DbtGenerator:
         self.root = cfg.output_dir / "dbt"
         self.macros = {f.fqn: f.name for f in inv.functions.values()}
         self.models: dict[str, dict] = {}     # table fqn -> model metadata (used by orchestration)
+        self.super_columns = {c.name for t in inv.tables.values() for c in t.columns if c.type.upper() == "SUPER"}
 
     # ------------------------------------------------------------------ helpers
     def layer(self, fqn: str) -> str | None:
@@ -96,7 +97,7 @@ class DbtGenerator:
         p.write_text(content)
 
     def translate(self, obj: str, sql: str) -> str:
-        tmpl = Templater(self.resolve, self.macros)
+        tmpl = Templater(self.resolve, self.macros, self.super_columns)
         tr = to_databricks(sql, tmpl)
         for w in tr.warnings:
             self.report.add(obj, "translate", "warning", w)

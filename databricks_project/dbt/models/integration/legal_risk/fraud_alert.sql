@@ -40,7 +40,7 @@ SELECT
     UPPER(f.disposition) = 'CONFIRMED'
   ) AS is_confirmed_fraud,
   f.investigator_id,
-  COALESCE(CAST(f.details.detection.channel AS STRING), 'UNKNOWN') AS detection_channel
+  COALESCE(CAST(f.details:detection.channel AS STRING), 'UNKNOWN') AS detection_channel
 FROM (
   SELECT
     ra.*,
