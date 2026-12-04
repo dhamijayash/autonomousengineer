@@ -17,7 +17,13 @@ BEGIN
            v.total_paid, v.total_reserve, v.total_recovery, v.total_incurred, v.is_open, v.source_updated_ts, p_batch_id
       FROM integration_claims.v_claim v
      WHERE v.source_updated_ts >= DATEADD(day, -7, p_business_date)   -- 7-day restatement window
-        OR NOT EXISTS (SELECT 1 FROM integration_claims.claim c WHERE c.claim_no = v.claim_no);
+        OR NOT EXISTS (                                                  -- new claim, or payments/reserves moved
+            SELECT 1
+              FROM integration_claims.claim c
+             WHERE c.claim_no = v.claim_no
+               AND NVL(c.total_paid, 0)     = NVL(v.total_paid, 0)
+               AND NVL(c.total_reserve, 0)  = NVL(v.total_reserve, 0)
+               AND NVL(c.total_recovery, 0) = NVL(v.total_recovery, 0));
 
     DELETE FROM integration_claims.claim
      USING stg_claim s
