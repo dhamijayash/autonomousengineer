@@ -20,10 +20,7 @@ CREATE TEMP TABLE stg_raw_reinsurance_treaty
 COPY stg_raw_reinsurance_treaty
 FROM 's3://insdwh-landing-prod/finance/reinsurance_treaty/load_date=${BUSINESS_DATE}/'
 IAM_ROLE '${REDSHIFT_IAM_ROLE}'
-FORMAT AS PARQUET
-REGION 'ap-southeast-2'
-COMPUPDATE OFF
-STATUPDATE OFF;
+FORMAT AS PARQUET;
 
 DELETE FROM ingestion_finance.raw_reinsurance_treaty
  WHERE _business_date = '${BUSINESS_DATE}';

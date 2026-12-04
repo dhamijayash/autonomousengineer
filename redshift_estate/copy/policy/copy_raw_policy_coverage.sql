@@ -19,10 +19,7 @@ CREATE TEMP TABLE stg_raw_policy_coverage
 COPY stg_raw_policy_coverage
 FROM 's3://insdwh-landing-prod/policy/policy_coverage/load_date=${BUSINESS_DATE}/'
 IAM_ROLE '${REDSHIFT_IAM_ROLE}'
-FORMAT AS PARQUET
-REGION 'ap-southeast-2'
-COMPUPDATE OFF
-STATUPDATE OFF;
+FORMAT AS PARQUET;
 
 DELETE FROM ingestion_policy.raw_policy_coverage
  WHERE _business_date = '${BUSINESS_DATE}';

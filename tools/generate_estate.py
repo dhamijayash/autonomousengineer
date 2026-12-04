@@ -204,9 +204,8 @@ class Generator:
             elif fmt == "parquet":
                 opts += ["FORMAT AS PARQUET", "SERIALIZETOJSON"] if any(
                     typ.upper() == "SUPER" for _, typ in t.columns) else ["FORMAT AS PARQUET"]
-            opts += [f"REGION '{self.est['region']}'", "COMPUPDATE OFF", "STATUPDATE OFF"]
-            if fmt != "parquet":
-                opts.append("MAXERROR 0")
+            if fmt != "parquet":  # columnar COPY rejects REGION/COMPUPDATE/STATUPDATE/MAXERROR
+                opts += [f"REGION '{self.est['region']}'", "COMPUPDATE OFF", "STATUPDATE OFF", "MAXERROR 0"]
             body = f"""{HEADER}-- Source system : {s['source_system']}
 -- Target        : {t.fqn}
 -- Pattern       : S3 -> temp staging (COPY) -> idempotent replace of the business-date slice

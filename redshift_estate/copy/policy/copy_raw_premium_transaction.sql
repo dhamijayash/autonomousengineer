@@ -22,10 +22,7 @@ COPY stg_raw_premium_transaction
 FROM 's3://insdwh-landing-prod/manifests/raw_premium_transaction/${BUSINESS_DATE}.manifest'
 MANIFEST
 IAM_ROLE '${REDSHIFT_IAM_ROLE}'
-FORMAT AS PARQUET
-REGION 'ap-southeast-2'
-COMPUPDATE OFF
-STATUPDATE OFF;
+FORMAT AS PARQUET;
 
 DELETE FROM ingestion_policy.raw_premium_transaction
  WHERE _business_date = '${BUSINESS_DATE}';

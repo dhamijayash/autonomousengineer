@@ -22,10 +22,7 @@ CREATE TEMP TABLE stg_raw_risk_register
 COPY stg_raw_risk_register
 FROM 's3://insdwh-landing-prod/legal_risk/risk_register/load_date=${BUSINESS_DATE}/'
 IAM_ROLE '${REDSHIFT_IAM_ROLE}'
-FORMAT AS PARQUET
-REGION 'ap-southeast-2'
-COMPUPDATE OFF
-STATUPDATE OFF;
+FORMAT AS PARQUET;
 
 DELETE FROM ingestion_legal_risk.raw_risk_register
  WHERE _business_date = '${BUSINESS_DATE}';
