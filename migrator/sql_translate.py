@@ -60,6 +60,28 @@ def _trunc_to_date(node: exp.Expression) -> exp.Expression:
     return node
 
 
+_INT_TYPES = {exp.DataType.Type.INT, exp.DataType.Type.BIGINT, exp.DataType.Type.SMALLINT, exp.DataType.Type.TINYINT}
+
+
+def _is_int(node: exp.Expression) -> bool:
+    if isinstance(node, exp.Paren):
+        return _is_int(node.this)
+    if isinstance(node, exp.Literal):
+        return node.is_int
+    if isinstance(node, exp.Cast):
+        return node.to.this in _INT_TYPES
+    if isinstance(node, (exp.Add, exp.Sub, exp.Mul, exp.Mod)):
+        return _is_int(node.left) and _is_int(node.right)
+    return False
+
+
+def _integer_division(node: exp.Expression) -> exp.Expression:
+    # Redshift INT / INT truncates; Databricks "/" returns a fractional result.
+    if isinstance(node, exp.Div) and _is_int(node.left) and _is_int(node.right):
+        return exp.IntDiv(this=node.left, expression=node.right)
+    return node
+
+
 def _string_casts(node: exp.Expression) -> exp.Expression:
     if isinstance(node, exp.DataType) and node.this in _STRING_TYPES:
         return exp.DataType.build("STRING")
@@ -112,7 +134,8 @@ def to_databricks(redshift_sql: str, templater: Templater | None = None, pretty:
         tree = sqlglot.parse_one(redshift_sql, read="redshift")
         if isinstance(tree, exp.Create) and tree.expression is not None:
             tree = tree.expression
-        tree = tree.transform(_decode_to_case).transform(_trunc_to_date).transform(_string_casts)
+        tree = (tree.transform(_decode_to_case).transform(_trunc_to_date)
+                .transform(_integer_division).transform(_string_casts))
         if templater:
             tree = tree.transform(templater.transform)
         sql = tree.sql(dialect="databricks", pretty=pretty)
@@ -137,10 +160,17 @@ def to_databricks(redshift_sql: str, templater: Templater | None = None, pretty:
 
 def expression_to_databricks(expr_sql: str, templater: Templater | None = None) -> str:
     """Translate a scalar expression / predicate."""
-    tr = to_databricks(f"SELECT 1 WHERE {expr_sql}", templater, pretty=False)
+    tr = to_databricks(f"SELECT 1 WHERE {expr_sql}", templater or Templater(lambda _: None, {}), pretty=False)
     if not tr.ok:
         raise ValueError("; ".join(tr.errors))
     return re.sub(r"^SELECT 1 WHERE ", "", tr.sql)
+
+
+def scalar_to_databricks(expr_sql: str) -> str:
+    tr = to_databricks(f"SELECT {expr_sql} AS __value__", pretty=False)
+    if not tr.ok:
+        raise ValueError("; ".join(tr.errors))
+    return re.sub(r"^SELECT (.*) AS __value__$", r"\1", tr.sql, flags=re.S)
 
 
 # ---------------------------------------------------------------- types
