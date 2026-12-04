@@ -1,0 +1,123 @@
+version: 2
+models:
+- name: fraud_alert
+  description: Insurance-Legal & Risk integration table (Redshift integration_legal_risk.fraud_alert)
+  columns:
+  - name: alert_id
+    data_type: STRING
+    data_tests:
+    - not_null
+    - unique
+  - name: claim_no
+    data_type: STRING
+  - name: rule_cd
+    data_type: STRING
+  - name: fraud_score
+    data_type: DECIMAL(9,4)
+  - name: score_band
+    data_type: STRING
+  - name: alert_ts
+    data_type: TIMESTAMP
+  - name: disposition
+    data_type: STRING
+  - name: is_confirmed_fraud
+    data_type: BOOLEAN
+  - name: investigator_id
+    data_type: STRING
+  - name: detection_channel
+    data_type: STRING
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: litigation_case
+  description: Insurance-Legal & Risk integration table (Redshift integration_legal_risk.litigation_case)
+  columns:
+  - name: case_id
+    data_type: STRING
+  - name: claim_no
+    data_type: STRING
+  - name: case_type
+    data_type: STRING
+  - name: filed_date
+    data_type: DATE
+  - name: case_status
+    data_type: STRING
+  - name: is_open
+    data_type: BOOLEAN
+  - name: estimated_exposure
+    data_type: DECIMAL(18,2)
+  - name: settled_amt
+    data_type: DECIMAL(18,2)
+  - name: days_open
+    data_type: INT
+  - name: defence_firm
+    data_type: STRING
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: regulatory_breach
+  description: Insurance-Legal & Risk integration table (Redshift integration_legal_risk.regulatory_breach)
+  columns:
+  - name: breach_id
+    data_type: STRING
+  - name: regulator
+    data_type: STRING
+  - name: breach_type
+    data_type: STRING
+  - name: identified_date
+    data_type: DATE
+  - name: reported_date
+    data_type: DATE
+  - name: days_to_report
+    data_type: INT
+  - name: is_late_report
+    data_type: BOOLEAN
+  - name: severity
+    data_type: STRING
+  - name: breach_status
+    data_type: STRING
+  - name: is_open
+    data_type: BOOLEAN
+  - name: remediation_cost
+    data_type: DECIMAL(18,2)
+  - name: division
+    data_type: STRING
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: risk_register
+  description: Insurance-Legal & Risk integration table (Redshift integration_legal_risk.risk_register)
+  columns:
+  - name: risk_id
+    data_type: STRING
+  - name: risk_title
+    data_type: STRING
+  - name: risk_category
+    data_type: STRING
+  - name: org_unit_id
+    data_type: STRING
+  - name: division
+    data_type: STRING
+  - name: inherent_score
+    data_type: SMALLINT
+  - name: residual_score
+    data_type: SMALLINT
+  - name: risk_rating
+    data_type: STRING
+  - name: control_effectiveness
+    data_type: STRING
+  - name: owner_employee_id
+    data_type: STRING
+  - name: owner_name
+    data_type: STRING
+  - name: review_date
+    data_type: DATE
+  - name: is_overdue_review
+    data_type: BOOLEAN
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP

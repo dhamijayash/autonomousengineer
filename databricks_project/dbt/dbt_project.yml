@@ -1,0 +1,47 @@
+name: ins_dwh
+version: 1.0.0
+config-version: 2
+profile: ins_dwh
+model-paths:
+- models
+snapshot-paths:
+- snapshots
+macro-paths:
+- macros
+test-paths:
+- tests
+target-path: target
+clean-targets:
+- target
+- dbt_packages
+flags:
+  require_explicit_package_overrides_for_builtin_materializations: false
+models:
+  ins_dwh:
+    +file_format: delta
+    integration:
+      claims:
+        +schema: integration_claims
+      corporate:
+        +schema: integration_corporate
+      customer:
+        +schema: integration_customer
+      finance:
+        +schema: integration_finance
+      legal_risk:
+        +schema: integration_legal_risk
+      policy:
+        +schema: integration_policy
+    insights:
+      claims:
+        +schema: insights_claims
+      corporate:
+        +schema: insights_corporate
+      customer:
+        +schema: insights_customer
+      finance:
+        +schema: insights_finance
+      legal_risk:
+        +schema: insights_legal_risk
+      policy:
+        +schema: insights_policy

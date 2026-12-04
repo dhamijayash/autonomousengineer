@@ -1,0 +1,94 @@
+version: 2
+sources:
+- name: ingestion_finance
+  schema: ingestion_finance
+  loaded_at_field: _load_ts
+  freshness:
+    warn_after:
+      count: 26
+      period: hour
+  tables:
+  - name: raw_fx_rate
+    description: Raw Treasury (Bloomberg) extract (CSV)
+    columns:
+    - name: currency_cd
+      data_type: STRING
+    - name: rate_dt
+      data_type: DATE
+    - name: rate_to_aud
+      data_type: DECIMAL(18,8)
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_gl_account
+    description: Raw Oracle EBS General Ledger extract (CSV)
+    columns:
+    - name: account_cd
+      data_type: STRING
+    - name: account_name
+      data_type: STRING
+    - name: account_type
+      data_type: STRING
+    - name: parent_account_cd
+      data_type: STRING
+    - name: is_active
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_gl_journal
+    description: Raw Oracle EBS General Ledger extract (CSV)
+    columns:
+    - name: journal_id
+      data_type: STRING
+    - name: journal_line_no
+      data_type: INT
+    - name: account_cd
+      data_type: STRING
+    - name: cost_centre_cd
+      data_type: STRING
+    - name: posting_dt
+      data_type: DATE
+    - name: period_cd
+      data_type: STRING
+    - name: debit_amt
+      data_type: DECIMAL(18,2)
+    - name: credit_amt
+      data_type: DECIMAL(18,2)
+    - name: currency_cd
+      data_type: STRING
+    - name: source_ref
+      data_type: STRING
+    - name: description
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_reinsurance_treaty
+    description: Raw SICS Reinsurance extract (PARQUET)
+    columns:
+    - name: treaty_id
+      data_type: STRING
+    - name: treaty_type
+      data_type: STRING
+    - name: reinsurer_name
+      data_type: STRING
+    - name: product_cd
+      data_type: STRING
+    - name: cession_pct
+      data_type: DECIMAL(9,4)
+    - name: retention_amt
+      data_type: DECIMAL(18,2)
+    - name: limit_amt
+      data_type: DECIMAL(18,2)
+    - name: start_dt
+      data_type: DATE
+    - name: end_dt
+      data_type: DATE
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP

@@ -1,0 +1,109 @@
+version: 2
+models:
+- name: dim_policy
+  description: Insurance-Policy integration table (Redshift integration_policy.dim_policy)
+  columns:
+  - name: policy_sk
+    data_type: BIGINT
+    data_tests:
+    - not_null
+    - unique
+  - name: policy_no
+    data_type: STRING
+  - name: product_cd
+    data_type: STRING
+  - name: product_line
+    data_type: STRING
+  - name: party_id
+    data_type: STRING
+  - name: broker_id
+    data_type: STRING
+  - name: inception_date
+    data_type: DATE
+  - name: expiry_date
+    data_type: DATE
+  - name: policy_status
+    data_type: STRING
+  - name: sum_insured
+    data_type: DECIMAL(18,2)
+  - name: currency_cd
+    data_type: STRING
+  - name: channel
+    data_type: STRING
+  - name: state_cd
+    data_type: STRING
+  - name: policy_term_months
+    data_type: INT
+  - name: endorsement_count
+    data_type: INT
+  - name: row_hash
+    data_type: STRING
+  - name: effective_from
+    data_type: TIMESTAMP
+  - name: effective_to
+    data_type: TIMESTAMP
+  - name: is_current
+    data_type: BOOLEAN
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: policy_coverage
+  description: Insurance-Policy integration table (Redshift integration_policy.policy_coverage)
+  columns:
+  - name: policy_no
+    data_type: STRING
+  - name: coverage_cd
+    data_type: STRING
+  - name: coverage_desc
+    data_type: STRING
+  - name: limit_amt
+    data_type: DECIMAL(18,2)
+  - name: deductible_amt
+    data_type: DECIMAL(18,2)
+  - name: annual_premium
+    data_type: DECIMAL(18,2)
+  - name: effective_date
+    data_type: DATE
+  - name: expiry_date
+    data_type: DATE
+  - name: coverage_days
+    data_type: INT
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: premium_transaction
+  description: Insurance-Policy integration table (Redshift integration_policy.premium_transaction)
+  columns:
+  - name: txn_id
+    data_type: STRING
+    data_tests:
+    - not_null
+    - unique
+  - name: policy_no
+    data_type: STRING
+  - name: txn_type
+    data_type: STRING
+  - name: txn_date
+    data_type: DATE
+  - name: effective_date
+    data_type: DATE
+  - name: accounting_period
+    data_type: STRING
+  - name: gross_written_premium
+    data_type: DECIMAL(18,2)
+  - name: tax_amt
+    data_type: DECIMAL(18,2)
+  - name: commission_amt
+    data_type: DECIMAL(18,2)
+  - name: net_premium
+    data_type: DECIMAL(18,2)
+  - name: currency_cd
+    data_type: STRING
+  - name: source_updated_ts
+    data_type: TIMESTAMP
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP

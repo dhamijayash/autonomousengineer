@@ -1,0 +1,48 @@
+version: 2
+models:
+- name: policy_inforce_snapshot
+  description: Insurance-Policy insights table (Redshift insights_policy.policy_inforce_snapshot)
+  columns:
+  - name: snapshot_date
+    data_type: DATE
+  - name: product_line
+    data_type: STRING
+  - name: state_cd
+    data_type: STRING
+  - name: inforce_count
+    data_type: INT
+  - name: total_sum_insured
+    data_type: DECIMAL(18,2)
+  - name: avg_term_months
+    data_type: DECIMAL(9,2)
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: written_premium_monthly
+  description: Insurance-Policy insights table (Redshift insights_policy.written_premium_monthly)
+  columns:
+  - name: accounting_period
+    data_type: STRING
+  - name: product_line
+    data_type: STRING
+  - name: state_cd
+    data_type: STRING
+  - name: channel
+    data_type: STRING
+  - name: policy_count
+    data_type: INT
+  - name: gross_written_premium
+    data_type: DECIMAL(18,2)
+  - name: net_premium
+    data_type: DECIMAL(18,2)
+  - name: commission_amt
+    data_type: DECIMAL(18,2)
+  - name: avg_premium
+    data_type: DECIMAL(18,2)
+  - name: gwp_yoy_growth_pct
+    data_type: DECIMAL(9,4)
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
