@@ -535,9 +535,6 @@
       "databricks tasks": 61,
       "dropped control jobs": 8,
       "schedule": "0 30 1 ? * *"
-    },
-    "validation": {
-      "dbt parse": "passed (attempt 1)"
     }
   }
 }

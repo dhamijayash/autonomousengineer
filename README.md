@@ -2,8 +2,10 @@
 
 Autonomous engineer for migrating a Redshift warehouse (data + SQL codebase) to Databricks as dbt artefacts.
 
-This first step adds a **synthetic Redshift estate** to migrate from, since there is no live Redshift cluster.
-The migration tool and Devin playbook will build on it.
+- `redshift_estate/`: a **synthetic Redshift estate** (insurer, 6 subdomains × 3 layers, Control-M), since there is no live cluster.
+- `migrator/`: the migration tool (`migrate` CLI).
+- `databricks_project/`: the migrator's output for the synthetic estate (dbt project, Databricks SQL, Asset Bundle).
+- `.devin/skills/redshift-to-databricks-migration/SKILL.md`: the Devin playbook that drives the tool.
 
 ## Synthetic estate: `INS_DWH` (insurer, `redshift_estate/`)
 
@@ -52,6 +54,50 @@ Control-M commands look like:
 
 `${BATCH_ID}`, `${BUSINESS_DATE}` and `${REDSHIFT_IAM_ROLE}` placeholders are substituted at runtime.
 `DRY_RUN=1 SQL_HOME=redshift_estate redshift_estate/orchestration/scripts/run_redshift_sql.sh ...` prints the rendered SQL.
+
+## Migrator (`migrator/`, `migrate` CLI)
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt && pip install -e .     # add .[live] for real connections
+migrate run-all              # offline: discover -> translate -> validate (dbt parse)
+```
+
+| Command | What it does | Needs credentials |
+|---|---|---|
+| `migrate discover` | Inventories DDL, views, procedures, UDFs, COPY/UNLOAD, load scripts and Control-M into `reports/inventory.json` | no |
+| `migrate translate` | Generates the dbt-databricks project, Databricks SQL, Asset Bundle and data-migration scripts | no |
+| `migrate validate [--compile] [--data]` | Parses all generated SQL, runs `dbt parse` (or `dbt compile`) with an LLM fix loop; `--data` compares row counts and numeric checksums | `--compile`/`--data` only |
+| `migrate load [--execute]` | Historical data: Redshift `UNLOAD` to S3 Parquet, then `COPY INTO` Delta; resumable via `migration/state.json`; seeds dbt snapshots with SCD2 history | `--execute` only |
+| `migrate deploy [--execute] [--run-job]` | `dbt build`, `databricks bundle validate/deploy` (optionally runs the job) | `--execute` only |
+| `migrate run-all [--execute]` | All of the above in order; exits non-zero if validation fails | `--execute` only |
+
+Configuration is `migrator.yml`; secrets are read from environment variables (`REDSHIFT_*`, `DATABRICKS_*`,
+`MIGRATOR_LLM_*`). The LLM fallback (OpenAI or Anthropic) is off unless `MIGRATOR_LLM_PROVIDER` and `MIGRATOR_LLM_API_KEY` are set.
+
+### Translation rules
+
+| Redshift | Databricks / dbt |
+|---|---|
+| Ingestion-layer tables | dbt `source()`s (`_sources.yml` with types and freshness) + Delta DDL in `sql/setup/` |
+| Transform view + load script/procedure | One dbt model per target table; views are inlined, relations become `ref()`/`source()` |
+| Full-refresh load / `TRUNCATE` + insert | `materialized='table'` |
+| Delete/insert by business date | `incremental` + `insert_overwrite` partitioned by the date |
+| `MERGE` / delete-using-staging upsert | `incremental` + `merge` on the detected unique key; watermark → `is_incremental()` filter |
+| Delete window + insert window | `incremental` + `replace_where` with the translated predicate |
+| SCD2 procedure (expire + insert) | dbt snapshot (`check` on the hash column) + model mapping `dbt_valid_from/to` to `effective_from/to`, `is_current` |
+| SQL UDFs | dbt macros (`macros/udfs/`) |
+| `DISTKEY`/`SORTKEY` | `liquid_clustered_by` (sort keys first, then dist key); `DISTSTYLE`/`ENCODE` dropped |
+| `IDENTITY` surrogate keys | `XXHASH64` of the business key / `dbt_scd_id` (identity columns in migrated DDL) |
+| `SUPER` | `STRING` (JSON) or `VARIANT` (`super_as_variant: true`) |
+| `NVL`, `DECODE`, `GETDATE`, `TRUNC(ts)`, `DATEADD`, `::`, `INT / INT` | `COALESCE`, `CASE`, `CURRENT_TIMESTAMP()`, `CAST(... AS DATE)`, `DATE_ADD`, `CAST`, `DIV` |
+| `COPY` from S3 | `COPY INTO` (idempotent, CSV/JSON/Parquet options mapped, partition date from file path) |
+| `UNLOAD` | `INSERT OVERWRITE DIRECTORY` (partitioned unloads flagged) |
+| Control-M jobs, conditions, schedule, reruns | One Databricks job in an Asset Bundle: SQL/dbt tasks, `depends_on`, Quartz cron (paused), `max_retries`; control jobs dropped |
+| `RAISE EXCEPTION` checks, retention purges, JSONPaths | Reported as `needs_review` in `reports/migration_report.md` |
+
+`tests/test_migrator.py` runs the whole pipeline offline and fails if `databricks_project/` is stale
+(re-run `migrate translate` and commit after changing the migrator or the estate).
 
 ## Development
 

@@ -6,3 +6,5 @@ logs/
 *.egg-info/
 databricks_project/dbt/target/
 databricks_project/.scratch_dbt/
+databricks_project/dbt/logs/
+databricks_project/dbt/.user.yml

@@ -49,12 +49,6 @@
 | tables | 54 |
 | snapshot seeds | 2 |
 
-## validation
-
-| Metric | Value |
-|---|---|
-| dbt parse | passed (attempt 1) |
-
 ## Findings
 
 info: 38 | warning: 12 | needs_review: 2 | error: 0
