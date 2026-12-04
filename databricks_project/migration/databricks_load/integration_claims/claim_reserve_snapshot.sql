@@ -8,7 +8,7 @@ CREATE OR REPLACE TABLE ins_dwh.integration_claims.claim_reserve_snapshot (
     _load_ts TIMESTAMP
 )
 USING DELTA
-CLUSTER BY (valuation_date, claim_no)
+PARTITIONED BY (valuation_date)
 COMMENT 'Insurance-Claims integration table';
 
 COPY INTO ins_dwh.integration_claims.claim_reserve_snapshot

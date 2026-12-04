@@ -12,7 +12,7 @@ CREATE OR REPLACE TABLE ins_dwh.integration_claims.claim_transaction (
     _load_ts TIMESTAMP
 )
 USING DELTA
-CLUSTER BY (txn_date, claim_no)
+PARTITIONED BY (txn_date)
 COMMENT 'Insurance-Claims integration table';
 
 COPY INTO ins_dwh.integration_claims.claim_transaction

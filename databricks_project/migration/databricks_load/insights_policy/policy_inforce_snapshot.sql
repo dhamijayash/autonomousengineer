@@ -9,7 +9,7 @@ CREATE OR REPLACE TABLE ins_dwh.insights_policy.policy_inforce_snapshot (
     _load_ts TIMESTAMP
 )
 USING DELTA
-CLUSTER BY (snapshot_date)
+PARTITIONED BY (snapshot_date)
 COMMENT 'Insurance-Policy insights table';
 
 COPY INTO ins_dwh.insights_policy.policy_inforce_snapshot

@@ -10,7 +10,7 @@ CREATE OR REPLACE TABLE ins_dwh.insights_legal_risk.regulatory_risk_dashboard (
     _load_ts TIMESTAMP
 )
 USING DELTA
-CLUSTER BY (as_of_date)
+PARTITIONED BY (as_of_date)
 COMMENT 'Insurance-Legal & Risk insights table';
 
 COPY INTO ins_dwh.insights_legal_risk.regulatory_risk_dashboard

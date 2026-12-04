@@ -21,6 +21,13 @@ from .report import Report
 from .validate import Validator
 
 
+def migration_layout(dbt: DbtGenerator) -> tuple[dict[str, str], dict[str, list[str]]]:
+    """Snapshot names and partition columns the historical load must match so dbt can continue the tables."""
+    snaps = {fqn: m["snapshot"] for fqn, m in dbt.models.items() if m.get("snapshot")}
+    parts = {fqn: m["unique_key"] for fqn, m in dbt.models.items() if m["strategy"] == "insert_overwrite"}
+    return snaps, parts
+
+
 class Ctx:
     def __init__(self, config_path: str):
         self.cfg = Config.load(config_path)
@@ -68,8 +75,7 @@ def _translate(c: Ctx) -> DbtGenerator:
     dbt.generate()
     sql_files = DatabricksSqlGenerator(inv, c.cfg, c.report).generate()
     BundleGenerator(inv, c.cfg, c.report, dbt.models, sql_files).generate()
-    snaps = {fqn: m["snapshot"] for fqn, m in dbt.models.items() if m.get("snapshot")}
-    DataMigration(inv, c.cfg, c.report, snaps).generate()
+    DataMigration(inv, c.cfg, c.report, *migration_layout(dbt)).generate()
     Validator(inv, c.cfg, c.report).write_data_checks()
     click.echo(f"generated Databricks project in {c.cfg.output_dir}")
     return dbt
@@ -104,10 +110,9 @@ def load(c: Ctx, execute, parallelism, tables):
     dbt.root = c.cfg.output_dir / ".scratch_dbt"
     dbt.generate()
     shutil.rmtree(dbt.root, ignore_errors=True)
-    snaps = {fqn: m["snapshot"] for fqn, m in dbt.models.items() if m.get("snapshot")}
     if execute and not (c.cfg.redshift.configured and c.cfg.databricks.configured):
         raise click.UsageError("redshift and databricks connection settings are required for --execute")
-    state = DataMigration(inv, c.cfg, c.report, snaps).run(Connections(c.cfg), dry_run=not execute,
+    state = DataMigration(inv, c.cfg, c.report, *migration_layout(dbt)).run(Connections(c.cfg), dry_run=not execute,
                                                             parallelism=parallelism, only=list(tables) or None)
     click.echo(json.dumps({s: sum(v == s for v in state.values()) for s in set(state.values())}))
     c.finish("load_report")
@@ -153,8 +158,7 @@ def run_all(c: Ctx, execute, target):
     ok = v.dbt_parse_loop("parse")
     if execute and ok:
         conns = Connections(c.cfg)
-        snaps = {fqn: m["snapshot"] for fqn, m in dbt.models.items() if m.get("snapshot")}
-        DataMigration(c.inventory(), c.cfg, c.report, snaps).run(conns, dry_run=False)
+        DataMigration(c.inventory(), c.cfg, c.report, *migration_layout(dbt)).run(conns, dry_run=False)
         v.compare_data(conns)
         ok = do_deploy(c.cfg, c.report, target, dry_run=False)
     c.finish()

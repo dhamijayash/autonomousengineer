@@ -214,6 +214,15 @@ def test_data_migration_scripts(project):
     assert len(unloads) == len(loads) == 54
     seed = (project / "migration/post_load/seed_snap_dim_customer.sql").read_text()
     assert "CASE WHEN is_current THEN NULL ELSE effective_to END AS dbt_valid_to" in seed
+    kpi = (project / "migration/databricks_load/insights_claims/claims_kpi_daily.sql").read_text()
+    model = (project / "dbt/models/insights/claims/claims_kpi_daily.sql").read_text()
+    if "insert_overwrite" in model:
+        assert "PARTITIONED BY" in kpi and "CLUSTER BY" not in kpi
+    overwrite = [p for p in (project / "dbt/models").rglob("*.sql") if "insert_overwrite" in p.read_text()]
+    assert overwrite
+    for m in overwrite:
+        ddl = next((project / "migration/databricks_load").rglob(f"{m.stem}.sql")).read_text()
+        assert "PARTITIONED BY" in ddl and "CLUSTER BY" not in ddl, m
     checks = json.loads((project / "migration/data_checks.json").read_text())
     assert "COUNT(*)" in checks["integration_claims.claim"]["databricks"]
 

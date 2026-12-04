@@ -15,11 +15,13 @@ from .sql_translate import map_type
 
 
 class DataMigration:
-    def __init__(self, inv: Inventory, cfg: Config, report: Report, snapshots: dict[str, str] | None = None):
+    def __init__(self, inv: Inventory, cfg: Config, report: Report, snapshots: dict[str, str] | None = None,
+                 partitions: dict[str, list[str]] | None = None):
         self.inv, self.cfg, self.report = inv, cfg, report
         self.catalog = cfg.databricks.catalog
         self.root = cfg.output_dir / "migration"
         self.snapshots = snapshots or {}          # table fqn -> snapshot name (SCD2 history seeding)
+        self.partitions = partitions or {}        # table fqn -> partition columns (insert_overwrite models)
         self.state_file = self.root / "state.json"
 
     def tables(self) -> list[Table]:
@@ -38,7 +40,8 @@ class DataMigration:
     def load_sql(self, t: Table) -> str:
         sel = ",\n    ".join(f"CAST({c.name} AS {'BIGINT' if c.identity else map_type(c.type, self.cfg.super_as_variant)})"
                              f" AS {c.name}" for c in t.columns)
-        return (delta_ddl(t, self.catalog, self.cfg.super_as_variant, replace=True) +
+        return (delta_ddl(t, self.catalog, self.cfg.super_as_variant, replace=True,
+                          partition_by=self.partitions.get(t.fqn)) +
                 f"\nCOPY INTO {self.catalog}.{t.fqn}\nFROM (\n  SELECT\n    {sel}\n  FROM '{self.s3_path(t)}'\n)\n"
                 "FILEFORMAT = PARQUET\nCOPY_OPTIONS ('force' = 'true');\n")
 

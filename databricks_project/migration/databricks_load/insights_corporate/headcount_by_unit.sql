@@ -11,7 +11,7 @@ CREATE OR REPLACE TABLE ins_dwh.insights_corporate.headcount_by_unit (
     _load_ts TIMESTAMP
 )
 USING DELTA
-CLUSTER BY (snapshot_date)
+PARTITIONED BY (snapshot_date)
 COMMENT 'Insurance-Corporate insights table';
 
 COPY INTO ins_dwh.insights_corporate.headcount_by_unit
