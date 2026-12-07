@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
 jobs:
-  estate-tests:
+  tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,5 +12,5 @@ jobs:
         with:
           python-version: "3.11"
       - run: sudo apt-get update && sudo apt-get install -y gettext-base
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r requirements-dev.txt && pip install -e .
       - run: pytest -q tests

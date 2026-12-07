@@ -1,0 +1,33 @@
+# Migration config for the synthetic INS_DWH estate. Secrets come from the environment.
+source_dir: redshift_estate
+output_dir: databricks_project
+project_name: ins_dwh
+layers: [ingestion, integration, insights]   # first layer = dbt sources
+super_as_variant: false                      # true: SUPER -> VARIANT (DBR 15.3+), false: STRING (JSON)
+notify_email: insdwh-support@example-insurer.com.au
+redshift:
+  host: ${REDSHIFT_HOST}
+  port: 5439
+  database: ${REDSHIFT_DATABASE:-insdwh}
+  user: ${REDSHIFT_USER}
+  password: ${REDSHIFT_PASSWORD}
+  iam_role: ${REDSHIFT_IAM_ROLE:-arn:aws:iam::000000000000:role/insdwh-redshift-s3}
+databricks:
+  host: ${DATABRICKS_HOST}
+  token: ${DATABRICKS_TOKEN}
+  http_path: ${DATABRICKS_HTTP_PATH}
+  warehouse_id: ${DATABRICKS_WAREHOUSE_ID}
+  catalog: ${DATABRICKS_CATALOG:-ins_dwh}
+  timezone: Australia/Sydney
+s3:
+  migration_bucket: s3://insdwh-migration-prod
+  landing_bucket: s3://insdwh-landing-prod
+  export_bucket: s3://insdwh-export-prod
+  prefix_overrides:                          # Redshift MANIFEST loads: where the data files live
+    ingestion_policy.raw_premium_transaction: s3://insdwh-landing-prod/policy/premium_transaction/
+    ingestion_claims.raw_claim_transaction: s3://insdwh-landing-prod/claims/claim_transaction/
+llm:
+  provider: ${MIGRATOR_LLM_PROVIDER:-}       # openai | anthropic (optional)
+  model: ${MIGRATOR_LLM_MODEL:-}
+  api_key: ${MIGRATOR_LLM_API_KEY:-}
+  max_fix_attempts: 3

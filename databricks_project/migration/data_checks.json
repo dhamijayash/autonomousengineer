@@ -1,0 +1,218 @@
+{
+  "ingestion_claims.raw_catastrophe_event": {
+    "databricks": "SELECT COUNT(*) AS row_count FROM ins_dwh.ingestion_claims.raw_catastrophe_event",
+    "redshift": "SELECT COUNT(*) AS row_count FROM ingestion_claims.raw_catastrophe_event"
+  },
+  "ingestion_claims.raw_claim_header": {
+    "databricks": "SELECT COUNT(*) AS row_count FROM ins_dwh.ingestion_claims.raw_claim_header",
+    "redshift": "SELECT COUNT(*) AS row_count FROM ingestion_claims.raw_claim_header"
+  },
+  "ingestion_claims.raw_claim_reserve": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(reserve_amt) AS DECIMAL(38,4)) AS sum_reserve_amt FROM ins_dwh.ingestion_claims.raw_claim_reserve",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(reserve_amt) AS DECIMAL(38,4)) AS sum_reserve_amt FROM ingestion_claims.raw_claim_reserve"
+  },
+  "ingestion_claims.raw_claim_transaction": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(amount) AS DECIMAL(38,4)) AS sum_amount FROM ins_dwh.ingestion_claims.raw_claim_transaction",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(amount) AS DECIMAL(38,4)) AS sum_amount FROM ingestion_claims.raw_claim_transaction"
+  },
+  "ingestion_corporate.raw_cost_centre": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(annual_budget) AS DECIMAL(38,4)) AS sum_annual_budget FROM ins_dwh.ingestion_corporate.raw_cost_centre",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(annual_budget) AS DECIMAL(38,4)) AS sum_annual_budget FROM ingestion_corporate.raw_cost_centre"
+  },
+  "ingestion_corporate.raw_employee": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(annual_salary) AS DECIMAL(38,4)) AS sum_annual_salary FROM ins_dwh.ingestion_corporate.raw_employee",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(annual_salary) AS DECIMAL(38,4)) AS sum_annual_salary FROM ingestion_corporate.raw_employee"
+  },
+  "ingestion_corporate.raw_org_unit": {
+    "databricks": "SELECT COUNT(*) AS row_count FROM ins_dwh.ingestion_corporate.raw_org_unit",
+    "redshift": "SELECT COUNT(*) AS row_count FROM ingestion_corporate.raw_org_unit"
+  },
+  "ingestion_customer.raw_broker": {
+    "databricks": "SELECT COUNT(*) AS row_count FROM ins_dwh.ingestion_customer.raw_broker",
+    "redshift": "SELECT COUNT(*) AS row_count FROM ingestion_customer.raw_broker"
+  },
+  "ingestion_customer.raw_party": {
+    "databricks": "SELECT COUNT(*) AS row_count FROM ins_dwh.ingestion_customer.raw_party",
+    "redshift": "SELECT COUNT(*) AS row_count FROM ingestion_customer.raw_party"
+  },
+  "ingestion_customer.raw_party_address": {
+    "databricks": "SELECT COUNT(*) AS row_count FROM ins_dwh.ingestion_customer.raw_party_address",
+    "redshift": "SELECT COUNT(*) AS row_count FROM ingestion_customer.raw_party_address"
+  },
+  "ingestion_customer.raw_party_consent": {
+    "databricks": "SELECT COUNT(*) AS row_count FROM ins_dwh.ingestion_customer.raw_party_consent",
+    "redshift": "SELECT COUNT(*) AS row_count FROM ingestion_customer.raw_party_consent"
+  },
+  "ingestion_finance.raw_fx_rate": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(rate_to_aud) AS DECIMAL(38,4)) AS sum_rate_to_aud FROM ins_dwh.ingestion_finance.raw_fx_rate",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(rate_to_aud) AS DECIMAL(38,4)) AS sum_rate_to_aud FROM ingestion_finance.raw_fx_rate"
+  },
+  "ingestion_finance.raw_gl_account": {
+    "databricks": "SELECT COUNT(*) AS row_count FROM ins_dwh.ingestion_finance.raw_gl_account",
+    "redshift": "SELECT COUNT(*) AS row_count FROM ingestion_finance.raw_gl_account"
+  },
+  "ingestion_finance.raw_gl_journal": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(journal_line_no) AS DECIMAL(38,4)) AS sum_journal_line_no, CAST(SUM(debit_amt) AS DECIMAL(38,4)) AS sum_debit_amt, CAST(SUM(credit_amt) AS DECIMAL(38,4)) AS sum_credit_amt FROM ins_dwh.ingestion_finance.raw_gl_journal",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(journal_line_no) AS DECIMAL(38,4)) AS sum_journal_line_no, CAST(SUM(debit_amt) AS DECIMAL(38,4)) AS sum_debit_amt, CAST(SUM(credit_amt) AS DECIMAL(38,4)) AS sum_credit_amt FROM ingestion_finance.raw_gl_journal"
+  },
+  "ingestion_finance.raw_reinsurance_treaty": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(cession_pct) AS DECIMAL(38,4)) AS sum_cession_pct, CAST(SUM(retention_amt) AS DECIMAL(38,4)) AS sum_retention_amt, CAST(SUM(limit_amt) AS DECIMAL(38,4)) AS sum_limit_amt FROM ins_dwh.ingestion_finance.raw_reinsurance_treaty",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(cession_pct) AS DECIMAL(38,4)) AS sum_cession_pct, CAST(SUM(retention_amt) AS DECIMAL(38,4)) AS sum_retention_amt, CAST(SUM(limit_amt) AS DECIMAL(38,4)) AS sum_limit_amt FROM ingestion_finance.raw_reinsurance_treaty"
+  },
+  "ingestion_legal_risk.raw_fraud_alert": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(score) AS DECIMAL(38,4)) AS sum_score FROM ins_dwh.ingestion_legal_risk.raw_fraud_alert",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(score) AS DECIMAL(38,4)) AS sum_score FROM ingestion_legal_risk.raw_fraud_alert"
+  },
+  "ingestion_legal_risk.raw_litigation_case": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(estimated_exposure) AS DECIMAL(38,4)) AS sum_estimated_exposure, CAST(SUM(settled_amt) AS DECIMAL(38,4)) AS sum_settled_amt FROM ins_dwh.ingestion_legal_risk.raw_litigation_case",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(estimated_exposure) AS DECIMAL(38,4)) AS sum_estimated_exposure, CAST(SUM(settled_amt) AS DECIMAL(38,4)) AS sum_settled_amt FROM ingestion_legal_risk.raw_litigation_case"
+  },
+  "ingestion_legal_risk.raw_regulatory_breach": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(remediation_cost) AS DECIMAL(38,4)) AS sum_remediation_cost FROM ins_dwh.ingestion_legal_risk.raw_regulatory_breach",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(remediation_cost) AS DECIMAL(38,4)) AS sum_remediation_cost FROM ingestion_legal_risk.raw_regulatory_breach"
+  },
+  "ingestion_legal_risk.raw_risk_register": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(inherent_likelihood) AS DECIMAL(38,4)) AS sum_inherent_likelihood, CAST(SUM(inherent_impact) AS DECIMAL(38,4)) AS sum_inherent_impact, CAST(SUM(residual_likelihood) AS DECIMAL(38,4)) AS sum_residual_likelihood, CAST(SUM(residual_impact) AS DECIMAL(38,4)) AS sum_residual_impact FROM ins_dwh.ingestion_legal_risk.raw_risk_register",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(inherent_likelihood) AS DECIMAL(38,4)) AS sum_inherent_likelihood, CAST(SUM(inherent_impact) AS DECIMAL(38,4)) AS sum_inherent_impact, CAST(SUM(residual_likelihood) AS DECIMAL(38,4)) AS sum_residual_likelihood, CAST(SUM(residual_impact) AS DECIMAL(38,4)) AS sum_residual_impact FROM ingestion_legal_risk.raw_risk_register"
+  },
+  "ingestion_policy.raw_endorsement": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(premium_delta) AS DECIMAL(38,4)) AS sum_premium_delta FROM ins_dwh.ingestion_policy.raw_endorsement",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(premium_delta) AS DECIMAL(38,4)) AS sum_premium_delta FROM ingestion_policy.raw_endorsement"
+  },
+  "ingestion_policy.raw_policy": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(sum_insured) AS DECIMAL(38,4)) AS sum_sum_insured FROM ins_dwh.ingestion_policy.raw_policy",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(sum_insured) AS DECIMAL(38,4)) AS sum_sum_insured FROM ingestion_policy.raw_policy"
+  },
+  "ingestion_policy.raw_policy_coverage": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(limit_amt) AS DECIMAL(38,4)) AS sum_limit_amt, CAST(SUM(deductible_amt) AS DECIMAL(38,4)) AS sum_deductible_amt, CAST(SUM(premium_amt) AS DECIMAL(38,4)) AS sum_premium_amt FROM ins_dwh.ingestion_policy.raw_policy_coverage",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(limit_amt) AS DECIMAL(38,4)) AS sum_limit_amt, CAST(SUM(deductible_amt) AS DECIMAL(38,4)) AS sum_deductible_amt, CAST(SUM(premium_amt) AS DECIMAL(38,4)) AS sum_premium_amt FROM ingestion_policy.raw_policy_coverage"
+  },
+  "ingestion_policy.raw_premium_transaction": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(gross_premium) AS DECIMAL(38,4)) AS sum_gross_premium, CAST(SUM(tax_amt) AS DECIMAL(38,4)) AS sum_tax_amt, CAST(SUM(commission_amt) AS DECIMAL(38,4)) AS sum_commission_amt FROM ins_dwh.ingestion_policy.raw_premium_transaction",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(gross_premium) AS DECIMAL(38,4)) AS sum_gross_premium, CAST(SUM(tax_amt) AS DECIMAL(38,4)) AS sum_tax_amt, CAST(SUM(commission_amt) AS DECIMAL(38,4)) AS sum_commission_amt FROM ingestion_policy.raw_premium_transaction"
+  },
+  "insights_claims.claims_kpi_daily": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(new_claims) AS DECIMAL(38,4)) AS sum_new_claims, CAST(SUM(closed_claims) AS DECIMAL(38,4)) AS sum_closed_claims, CAST(SUM(open_claims) AS DECIMAL(38,4)) AS sum_open_claims, CAST(SUM(paid_amt) AS DECIMAL(38,4)) AS sum_paid_amt, CAST(SUM(incurred_amt) AS DECIMAL(38,4)) AS sum_incurred_amt, CAST(SUM(avg_report_lag_days) AS DECIMAL(38,4)) AS sum_avg_report_lag_days, CAST(SUM(cat_claim_pct) AS DECIMAL(38,4)) AS sum_cat_claim_pct, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.insights_claims.claims_kpi_daily",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(new_claims) AS DECIMAL(38,4)) AS sum_new_claims, CAST(SUM(closed_claims) AS DECIMAL(38,4)) AS sum_closed_claims, CAST(SUM(open_claims) AS DECIMAL(38,4)) AS sum_open_claims, CAST(SUM(paid_amt) AS DECIMAL(38,4)) AS sum_paid_amt, CAST(SUM(incurred_amt) AS DECIMAL(38,4)) AS sum_incurred_amt, CAST(SUM(avg_report_lag_days) AS DECIMAL(38,4)) AS sum_avg_report_lag_days, CAST(SUM(cat_claim_pct) AS DECIMAL(38,4)) AS sum_cat_claim_pct, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM insights_claims.claims_kpi_daily"
+  },
+  "insights_claims.claims_loss_triangle": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(accident_year) AS DECIMAL(38,4)) AS sum_accident_year, CAST(SUM(development_month) AS DECIMAL(38,4)) AS sum_development_month, CAST(SUM(incremental_paid) AS DECIMAL(38,4)) AS sum_incremental_paid, CAST(SUM(cumulative_paid) AS DECIMAL(38,4)) AS sum_cumulative_paid, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.insights_claims.claims_loss_triangle",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(accident_year) AS DECIMAL(38,4)) AS sum_accident_year, CAST(SUM(development_month) AS DECIMAL(38,4)) AS sum_development_month, CAST(SUM(incremental_paid) AS DECIMAL(38,4)) AS sum_incremental_paid, CAST(SUM(cumulative_paid) AS DECIMAL(38,4)) AS sum_cumulative_paid, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM insights_claims.claims_loss_triangle"
+  },
+  "insights_corporate.expense_by_cost_centre": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(actual_expense) AS DECIMAL(38,4)) AS sum_actual_expense, CAST(SUM(monthly_budget) AS DECIMAL(38,4)) AS sum_monthly_budget, CAST(SUM(variance_amt) AS DECIMAL(38,4)) AS sum_variance_amt, CAST(SUM(variance_pct) AS DECIMAL(38,4)) AS sum_variance_pct, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.insights_corporate.expense_by_cost_centre",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(actual_expense) AS DECIMAL(38,4)) AS sum_actual_expense, CAST(SUM(monthly_budget) AS DECIMAL(38,4)) AS sum_monthly_budget, CAST(SUM(variance_amt) AS DECIMAL(38,4)) AS sum_variance_amt, CAST(SUM(variance_pct) AS DECIMAL(38,4)) AS sum_variance_pct, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM insights_corporate.expense_by_cost_centre"
+  },
+  "insights_corporate.headcount_by_unit": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(active_headcount) AS DECIMAL(38,4)) AS sum_active_headcount, CAST(SUM(new_hires_ytd) AS DECIMAL(38,4)) AS sum_new_hires_ytd, CAST(SUM(leavers_ytd) AS DECIMAL(38,4)) AS sum_leavers_ytd, CAST(SUM(attrition_rate_pct) AS DECIMAL(38,4)) AS sum_attrition_rate_pct, CAST(SUM(avg_tenure_years) AS DECIMAL(38,4)) AS sum_avg_tenure_years, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.insights_corporate.headcount_by_unit",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(active_headcount) AS DECIMAL(38,4)) AS sum_active_headcount, CAST(SUM(new_hires_ytd) AS DECIMAL(38,4)) AS sum_new_hires_ytd, CAST(SUM(leavers_ytd) AS DECIMAL(38,4)) AS sum_leavers_ytd, CAST(SUM(attrition_rate_pct) AS DECIMAL(38,4)) AS sum_attrition_rate_pct, CAST(SUM(avg_tenure_years) AS DECIMAL(38,4)) AS sum_avg_tenure_years, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM insights_corporate.headcount_by_unit"
+  },
+  "insights_customer.broker_performance": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(new_policies) AS DECIMAL(38,4)) AS sum_new_policies, CAST(SUM(gross_written_premium) AS DECIMAL(38,4)) AS sum_gross_written_premium, CAST(SUM(claims_incurred) AS DECIMAL(38,4)) AS sum_claims_incurred, CAST(SUM(loss_ratio) AS DECIMAL(38,4)) AS sum_loss_ratio, CAST(SUM(rank_in_region) AS DECIMAL(38,4)) AS sum_rank_in_region, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.insights_customer.broker_performance",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(new_policies) AS DECIMAL(38,4)) AS sum_new_policies, CAST(SUM(gross_written_premium) AS DECIMAL(38,4)) AS sum_gross_written_premium, CAST(SUM(claims_incurred) AS DECIMAL(38,4)) AS sum_claims_incurred, CAST(SUM(loss_ratio) AS DECIMAL(38,4)) AS sum_loss_ratio, CAST(SUM(rank_in_region) AS DECIMAL(38,4)) AS sum_rank_in_region, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM insights_customer.broker_performance"
+  },
+  "insights_customer.customer_360": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(active_policy_count) AS DECIMAL(38,4)) AS sum_active_policy_count, CAST(SUM(total_written_premium) AS DECIMAL(38,4)) AS sum_total_written_premium, CAST(SUM(open_claim_count) AS DECIMAL(38,4)) AS sum_open_claim_count, CAST(SUM(total_claims_incurred) AS DECIMAL(38,4)) AS sum_total_claims_incurred, CAST(SUM(lifetime_loss_ratio) AS DECIMAL(38,4)) AS sum_lifetime_loss_ratio, CAST(SUM(tenure_years) AS DECIMAL(38,4)) AS sum_tenure_years, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.insights_customer.customer_360",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(active_policy_count) AS DECIMAL(38,4)) AS sum_active_policy_count, CAST(SUM(total_written_premium) AS DECIMAL(38,4)) AS sum_total_written_premium, CAST(SUM(open_claim_count) AS DECIMAL(38,4)) AS sum_open_claim_count, CAST(SUM(total_claims_incurred) AS DECIMAL(38,4)) AS sum_total_claims_incurred, CAST(SUM(lifetime_loss_ratio) AS DECIMAL(38,4)) AS sum_lifetime_loss_ratio, CAST(SUM(tenure_years) AS DECIMAL(38,4)) AS sum_tenure_years, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM insights_customer.customer_360"
+  },
+  "insights_finance.combined_ratio_quarterly": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(net_premium) AS DECIMAL(38,4)) AS sum_net_premium, CAST(SUM(net_incurred) AS DECIMAL(38,4)) AS sum_net_incurred, CAST(SUM(allocated_expenses) AS DECIMAL(38,4)) AS sum_allocated_expenses, CAST(SUM(loss_ratio) AS DECIMAL(38,4)) AS sum_loss_ratio, CAST(SUM(expense_ratio) AS DECIMAL(38,4)) AS sum_expense_ratio, CAST(SUM(combined_ratio) AS DECIMAL(38,4)) AS sum_combined_ratio, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.insights_finance.combined_ratio_quarterly",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(net_premium) AS DECIMAL(38,4)) AS sum_net_premium, CAST(SUM(net_incurred) AS DECIMAL(38,4)) AS sum_net_incurred, CAST(SUM(allocated_expenses) AS DECIMAL(38,4)) AS sum_allocated_expenses, CAST(SUM(loss_ratio) AS DECIMAL(38,4)) AS sum_loss_ratio, CAST(SUM(expense_ratio) AS DECIMAL(38,4)) AS sum_expense_ratio, CAST(SUM(combined_ratio) AS DECIMAL(38,4)) AS sum_combined_ratio, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM insights_finance.combined_ratio_quarterly"
+  },
+  "insights_finance.loss_ratio_monthly": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(gross_written_premium) AS DECIMAL(38,4)) AS sum_gross_written_premium, CAST(SUM(gross_incurred) AS DECIMAL(38,4)) AS sum_gross_incurred, CAST(SUM(ceded_premium) AS DECIMAL(38,4)) AS sum_ceded_premium, CAST(SUM(ceded_claims) AS DECIMAL(38,4)) AS sum_ceded_claims, CAST(SUM(net_premium) AS DECIMAL(38,4)) AS sum_net_premium, CAST(SUM(net_incurred) AS DECIMAL(38,4)) AS sum_net_incurred, CAST(SUM(gross_loss_ratio) AS DECIMAL(38,4)) AS sum_gross_loss_ratio, CAST(SUM(net_loss_ratio) AS DECIMAL(38,4)) AS sum_net_loss_ratio, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.insights_finance.loss_ratio_monthly",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(gross_written_premium) AS DECIMAL(38,4)) AS sum_gross_written_premium, CAST(SUM(gross_incurred) AS DECIMAL(38,4)) AS sum_gross_incurred, CAST(SUM(ceded_premium) AS DECIMAL(38,4)) AS sum_ceded_premium, CAST(SUM(ceded_claims) AS DECIMAL(38,4)) AS sum_ceded_claims, CAST(SUM(net_premium) AS DECIMAL(38,4)) AS sum_net_premium, CAST(SUM(net_incurred) AS DECIMAL(38,4)) AS sum_net_incurred, CAST(SUM(gross_loss_ratio) AS DECIMAL(38,4)) AS sum_gross_loss_ratio, CAST(SUM(net_loss_ratio) AS DECIMAL(38,4)) AS sum_net_loss_ratio, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM insights_finance.loss_ratio_monthly"
+  },
+  "insights_legal_risk.claims_fraud_exposure": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(claims_reported) AS DECIMAL(38,4)) AS sum_claims_reported, CAST(SUM(alerts_raised) AS DECIMAL(38,4)) AS sum_alerts_raised, CAST(SUM(confirmed_fraud) AS DECIMAL(38,4)) AS sum_confirmed_fraud, CAST(SUM(fraud_rate_pct) AS DECIMAL(38,4)) AS sum_fraud_rate_pct, CAST(SUM(confirmed_fraud_incurred) AS DECIMAL(38,4)) AS sum_confirmed_fraud_incurred, CAST(SUM(litigated_claims) AS DECIMAL(38,4)) AS sum_litigated_claims, CAST(SUM(litigation_exposure) AS DECIMAL(38,4)) AS sum_litigation_exposure, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.insights_legal_risk.claims_fraud_exposure",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(claims_reported) AS DECIMAL(38,4)) AS sum_claims_reported, CAST(SUM(alerts_raised) AS DECIMAL(38,4)) AS sum_alerts_raised, CAST(SUM(confirmed_fraud) AS DECIMAL(38,4)) AS sum_confirmed_fraud, CAST(SUM(fraud_rate_pct) AS DECIMAL(38,4)) AS sum_fraud_rate_pct, CAST(SUM(confirmed_fraud_incurred) AS DECIMAL(38,4)) AS sum_confirmed_fraud_incurred, CAST(SUM(litigated_claims) AS DECIMAL(38,4)) AS sum_litigated_claims, CAST(SUM(litigation_exposure) AS DECIMAL(38,4)) AS sum_litigation_exposure, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM insights_legal_risk.claims_fraud_exposure"
+  },
+  "insights_legal_risk.regulatory_risk_dashboard": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(high_risks) AS DECIMAL(38,4)) AS sum_high_risks, CAST(SUM(overdue_reviews) AS DECIMAL(38,4)) AS sum_overdue_reviews, CAST(SUM(open_breaches) AS DECIMAL(38,4)) AS sum_open_breaches, CAST(SUM(late_reports_ytd) AS DECIMAL(38,4)) AS sum_late_reports_ytd, CAST(SUM(remediation_cost_ytd) AS DECIMAL(38,4)) AS sum_remediation_cost_ytd, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.insights_legal_risk.regulatory_risk_dashboard",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(high_risks) AS DECIMAL(38,4)) AS sum_high_risks, CAST(SUM(overdue_reviews) AS DECIMAL(38,4)) AS sum_overdue_reviews, CAST(SUM(open_breaches) AS DECIMAL(38,4)) AS sum_open_breaches, CAST(SUM(late_reports_ytd) AS DECIMAL(38,4)) AS sum_late_reports_ytd, CAST(SUM(remediation_cost_ytd) AS DECIMAL(38,4)) AS sum_remediation_cost_ytd, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM insights_legal_risk.regulatory_risk_dashboard"
+  },
+  "insights_policy.policy_inforce_snapshot": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(inforce_count) AS DECIMAL(38,4)) AS sum_inforce_count, CAST(SUM(total_sum_insured) AS DECIMAL(38,4)) AS sum_total_sum_insured, CAST(SUM(avg_term_months) AS DECIMAL(38,4)) AS sum_avg_term_months, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.insights_policy.policy_inforce_snapshot",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(inforce_count) AS DECIMAL(38,4)) AS sum_inforce_count, CAST(SUM(total_sum_insured) AS DECIMAL(38,4)) AS sum_total_sum_insured, CAST(SUM(avg_term_months) AS DECIMAL(38,4)) AS sum_avg_term_months, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM insights_policy.policy_inforce_snapshot"
+  },
+  "insights_policy.written_premium_monthly": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(policy_count) AS DECIMAL(38,4)) AS sum_policy_count, CAST(SUM(gross_written_premium) AS DECIMAL(38,4)) AS sum_gross_written_premium, CAST(SUM(net_premium) AS DECIMAL(38,4)) AS sum_net_premium, CAST(SUM(commission_amt) AS DECIMAL(38,4)) AS sum_commission_amt, CAST(SUM(avg_premium) AS DECIMAL(38,4)) AS sum_avg_premium, CAST(SUM(gwp_yoy_growth_pct) AS DECIMAL(38,4)) AS sum_gwp_yoy_growth_pct, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.insights_policy.written_premium_monthly",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(policy_count) AS DECIMAL(38,4)) AS sum_policy_count, CAST(SUM(gross_written_premium) AS DECIMAL(38,4)) AS sum_gross_written_premium, CAST(SUM(net_premium) AS DECIMAL(38,4)) AS sum_net_premium, CAST(SUM(commission_amt) AS DECIMAL(38,4)) AS sum_commission_amt, CAST(SUM(avg_premium) AS DECIMAL(38,4)) AS sum_avg_premium, CAST(SUM(gwp_yoy_growth_pct) AS DECIMAL(38,4)) AS sum_gwp_yoy_growth_pct, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM insights_policy.written_premium_monthly"
+  },
+  "integration_claims.claim": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(report_lag_days) AS DECIMAL(38,4)) AS sum_report_lag_days, CAST(SUM(total_paid) AS DECIMAL(38,4)) AS sum_total_paid, CAST(SUM(total_reserve) AS DECIMAL(38,4)) AS sum_total_reserve, CAST(SUM(total_recovery) AS DECIMAL(38,4)) AS sum_total_recovery, CAST(SUM(total_incurred) AS DECIMAL(38,4)) AS sum_total_incurred, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_claims.claim",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(report_lag_days) AS DECIMAL(38,4)) AS sum_report_lag_days, CAST(SUM(total_paid) AS DECIMAL(38,4)) AS sum_total_paid, CAST(SUM(total_reserve) AS DECIMAL(38,4)) AS sum_total_reserve, CAST(SUM(total_recovery) AS DECIMAL(38,4)) AS sum_total_recovery, CAST(SUM(total_incurred) AS DECIMAL(38,4)) AS sum_total_incurred, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_claims.claim"
+  },
+  "integration_claims.claim_reserve_snapshot": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(indemnity_reserve) AS DECIMAL(38,4)) AS sum_indemnity_reserve, CAST(SUM(expense_reserve) AS DECIMAL(38,4)) AS sum_expense_reserve, CAST(SUM(total_reserve) AS DECIMAL(38,4)) AS sum_total_reserve, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_claims.claim_reserve_snapshot",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(indemnity_reserve) AS DECIMAL(38,4)) AS sum_indemnity_reserve, CAST(SUM(expense_reserve) AS DECIMAL(38,4)) AS sum_expense_reserve, CAST(SUM(total_reserve) AS DECIMAL(38,4)) AS sum_total_reserve, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_claims.claim_reserve_snapshot"
+  },
+  "integration_claims.claim_transaction": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(paid_amt) AS DECIMAL(38,4)) AS sum_paid_amt, CAST(SUM(reserve_movement_amt) AS DECIMAL(38,4)) AS sum_reserve_movement_amt, CAST(SUM(recovery_amt) AS DECIMAL(38,4)) AS sum_recovery_amt, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_claims.claim_transaction",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(paid_amt) AS DECIMAL(38,4)) AS sum_paid_amt, CAST(SUM(reserve_movement_amt) AS DECIMAL(38,4)) AS sum_reserve_movement_amt, CAST(SUM(recovery_amt) AS DECIMAL(38,4)) AS sum_recovery_amt, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_claims.claim_transaction"
+  },
+  "integration_corporate.dim_cost_centre": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(annual_budget) AS DECIMAL(38,4)) AS sum_annual_budget, CAST(SUM(monthly_budget) AS DECIMAL(38,4)) AS sum_monthly_budget, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_corporate.dim_cost_centre",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(annual_budget) AS DECIMAL(38,4)) AS sum_annual_budget, CAST(SUM(monthly_budget) AS DECIMAL(38,4)) AS sum_monthly_budget, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_corporate.dim_cost_centre"
+  },
+  "integration_corporate.dim_employee": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(tenure_years) AS DECIMAL(38,4)) AS sum_tenure_years, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_corporate.dim_employee",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(tenure_years) AS DECIMAL(38,4)) AS sum_tenure_years, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_corporate.dim_employee"
+  },
+  "integration_corporate.dim_org_unit": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(org_level) AS DECIMAL(38,4)) AS sum_org_level, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_corporate.dim_org_unit",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(org_level) AS DECIMAL(38,4)) AS sum_org_level, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_corporate.dim_org_unit"
+  },
+  "integration_customer.customer_address": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_customer.customer_address",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_customer.customer_address"
+  },
+  "integration_customer.dim_broker": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(commission_tier) AS DECIMAL(38,4)) AS sum_commission_tier, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_customer.dim_broker",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(commission_tier) AS DECIMAL(38,4)) AS sum_commission_tier, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_customer.dim_broker"
+  },
+  "integration_customer.dim_customer": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_customer.dim_customer",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_customer.dim_customer"
+  },
+  "integration_finance.dim_gl_account": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(account_level) AS DECIMAL(38,4)) AS sum_account_level, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_finance.dim_gl_account",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(account_level) AS DECIMAL(38,4)) AS sum_account_level, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_finance.dim_gl_account"
+  },
+  "integration_finance.gl_journal_line": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(journal_line_no) AS DECIMAL(38,4)) AS sum_journal_line_no, CAST(SUM(amount_local) AS DECIMAL(38,4)) AS sum_amount_local, CAST(SUM(fx_rate) AS DECIMAL(38,4)) AS sum_fx_rate, CAST(SUM(amount_aud) AS DECIMAL(38,4)) AS sum_amount_aud, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_finance.gl_journal_line",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(journal_line_no) AS DECIMAL(38,4)) AS sum_journal_line_no, CAST(SUM(amount_local) AS DECIMAL(38,4)) AS sum_amount_local, CAST(SUM(fx_rate) AS DECIMAL(38,4)) AS sum_fx_rate, CAST(SUM(amount_aud) AS DECIMAL(38,4)) AS sum_amount_aud, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_finance.gl_journal_line"
+  },
+  "integration_finance.reinsurance_cession": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(ceded_premium) AS DECIMAL(38,4)) AS sum_ceded_premium, CAST(SUM(ceded_claims) AS DECIMAL(38,4)) AS sum_ceded_claims, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_finance.reinsurance_cession",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(ceded_premium) AS DECIMAL(38,4)) AS sum_ceded_premium, CAST(SUM(ceded_claims) AS DECIMAL(38,4)) AS sum_ceded_claims, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_finance.reinsurance_cession"
+  },
+  "integration_legal_risk.fraud_alert": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(fraud_score) AS DECIMAL(38,4)) AS sum_fraud_score, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_legal_risk.fraud_alert",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(fraud_score) AS DECIMAL(38,4)) AS sum_fraud_score, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_legal_risk.fraud_alert"
+  },
+  "integration_legal_risk.litigation_case": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(estimated_exposure) AS DECIMAL(38,4)) AS sum_estimated_exposure, CAST(SUM(settled_amt) AS DECIMAL(38,4)) AS sum_settled_amt, CAST(SUM(days_open) AS DECIMAL(38,4)) AS sum_days_open, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_legal_risk.litigation_case",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(estimated_exposure) AS DECIMAL(38,4)) AS sum_estimated_exposure, CAST(SUM(settled_amt) AS DECIMAL(38,4)) AS sum_settled_amt, CAST(SUM(days_open) AS DECIMAL(38,4)) AS sum_days_open, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_legal_risk.litigation_case"
+  },
+  "integration_legal_risk.regulatory_breach": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(days_to_report) AS DECIMAL(38,4)) AS sum_days_to_report, CAST(SUM(remediation_cost) AS DECIMAL(38,4)) AS sum_remediation_cost, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_legal_risk.regulatory_breach",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(days_to_report) AS DECIMAL(38,4)) AS sum_days_to_report, CAST(SUM(remediation_cost) AS DECIMAL(38,4)) AS sum_remediation_cost, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_legal_risk.regulatory_breach"
+  },
+  "integration_legal_risk.risk_register": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(inherent_score) AS DECIMAL(38,4)) AS sum_inherent_score, CAST(SUM(residual_score) AS DECIMAL(38,4)) AS sum_residual_score, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_legal_risk.risk_register",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(inherent_score) AS DECIMAL(38,4)) AS sum_inherent_score, CAST(SUM(residual_score) AS DECIMAL(38,4)) AS sum_residual_score, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_legal_risk.risk_register"
+  },
+  "integration_policy.dim_policy": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(sum_insured) AS DECIMAL(38,4)) AS sum_sum_insured, CAST(SUM(policy_term_months) AS DECIMAL(38,4)) AS sum_policy_term_months, CAST(SUM(endorsement_count) AS DECIMAL(38,4)) AS sum_endorsement_count, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_policy.dim_policy",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(sum_insured) AS DECIMAL(38,4)) AS sum_sum_insured, CAST(SUM(policy_term_months) AS DECIMAL(38,4)) AS sum_policy_term_months, CAST(SUM(endorsement_count) AS DECIMAL(38,4)) AS sum_endorsement_count, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_policy.dim_policy"
+  },
+  "integration_policy.policy_coverage": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(limit_amt) AS DECIMAL(38,4)) AS sum_limit_amt, CAST(SUM(deductible_amt) AS DECIMAL(38,4)) AS sum_deductible_amt, CAST(SUM(annual_premium) AS DECIMAL(38,4)) AS sum_annual_premium, CAST(SUM(coverage_days) AS DECIMAL(38,4)) AS sum_coverage_days, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_policy.policy_coverage",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(limit_amt) AS DECIMAL(38,4)) AS sum_limit_amt, CAST(SUM(deductible_amt) AS DECIMAL(38,4)) AS sum_deductible_amt, CAST(SUM(annual_premium) AS DECIMAL(38,4)) AS sum_annual_premium, CAST(SUM(coverage_days) AS DECIMAL(38,4)) AS sum_coverage_days, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_policy.policy_coverage"
+  },
+  "integration_policy.premium_transaction": {
+    "databricks": "SELECT COUNT(*) AS row_count, CAST(SUM(gross_written_premium) AS DECIMAL(38,4)) AS sum_gross_written_premium, CAST(SUM(tax_amt) AS DECIMAL(38,4)) AS sum_tax_amt, CAST(SUM(commission_amt) AS DECIMAL(38,4)) AS sum_commission_amt, CAST(SUM(net_premium) AS DECIMAL(38,4)) AS sum_net_premium, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM ins_dwh.integration_policy.premium_transaction",
+    "redshift": "SELECT COUNT(*) AS row_count, CAST(SUM(gross_written_premium) AS DECIMAL(38,4)) AS sum_gross_written_premium, CAST(SUM(tax_amt) AS DECIMAL(38,4)) AS sum_tax_amt, CAST(SUM(commission_amt) AS DECIMAL(38,4)) AS sum_commission_amt, CAST(SUM(net_premium) AS DECIMAL(38,4)) AS sum_net_premium, CAST(SUM(_batch_id) AS DECIMAL(38,4)) AS sum__batch_id FROM integration_policy.premium_transaction"
+  }
+}

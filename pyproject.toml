@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "redshift-databricks-migrator"
+version = "0.1.0"
+description = "Autonomous Redshift -> Databricks (dbt) migration engineer"
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=5.4", "sqlglot>=25.0", "click>=8.0"]
+
+[project.optional-dependencies]
+dbt = ["dbt-databricks>=1.9,<2.0"]
+live = ["redshift_connector>=2.0", "databricks-sql-connector>=3.0"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+migrate = "migrator.cli:main"
+
+[tool.setuptools]
+packages = ["migrator"]

@@ -1,0 +1,96 @@
+version: 2
+models:
+- name: customer_address
+  description: Insurance-Customer integration table (Redshift integration_customer.customer_address)
+  columns:
+  - name: address_id
+    data_type: STRING
+  - name: party_id
+    data_type: STRING
+  - name: address_type
+    data_type: STRING
+  - name: address_line
+    data_type: STRING
+  - name: city
+    data_type: STRING
+  - name: state_cd
+    data_type: STRING
+  - name: postcode
+    data_type: STRING
+  - name: country_cd
+    data_type: STRING
+  - name: is_primary
+    data_type: BOOLEAN
+  - name: effective_date
+    data_type: DATE
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: dim_broker
+  description: Insurance-Customer integration table (Redshift integration_customer.dim_broker)
+  columns:
+  - name: broker_id
+    data_type: STRING
+  - name: broker_name
+    data_type: STRING
+  - name: licence_no
+    data_type: STRING
+  - name: agency_cd
+    data_type: STRING
+  - name: region_cd
+    data_type: STRING
+  - name: commission_tier
+    data_type: SMALLINT
+  - name: is_active
+    data_type: BOOLEAN
+  - name: onboard_date
+    data_type: DATE
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: dim_customer
+  description: Insurance-Customer integration table (Redshift integration_customer.dim_customer)
+  columns:
+  - name: customer_sk
+    data_type: BIGINT
+    data_tests:
+    - not_null
+    - unique
+  - name: party_id
+    data_type: STRING
+  - name: party_type
+    data_type: STRING
+  - name: full_name
+    data_type: STRING
+  - name: date_of_birth
+    data_type: DATE
+  - name: age_band
+    data_type: STRING
+  - name: gender
+    data_type: STRING
+  - name: email
+    data_type: STRING
+  - name: phone
+    data_type: STRING
+  - name: primary_state_cd
+    data_type: STRING
+  - name: primary_postcode
+    data_type: STRING
+  - name: marketing_consent
+    data_type: BOOLEAN
+  - name: customer_status
+    data_type: STRING
+  - name: row_hash
+    data_type: STRING
+  - name: effective_from
+    data_type: TIMESTAMP
+  - name: effective_to
+    data_type: TIMESTAMP
+  - name: is_current
+    data_type: BOOLEAN
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP

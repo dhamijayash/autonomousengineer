@@ -1,0 +1,118 @@
+version: 2
+sources:
+- name: ingestion_legal_risk
+  schema: ingestion_legal_risk
+  loaded_at_field: _load_ts
+  freshness:
+    warn_after:
+      count: 26
+      period: hour
+  tables:
+  - name: raw_fraud_alert
+    description: Raw SAS Fraud Framework extract (JSON)
+    columns:
+    - name: alert_id
+      data_type: STRING
+    - name: claim_no
+      data_type: STRING
+    - name: rule_cd
+      data_type: STRING
+    - name: score
+      data_type: DECIMAL(9,4)
+    - name: alert_ts
+      data_type: TIMESTAMP
+    - name: disposition
+      data_type: STRING
+    - name: investigator_id
+      data_type: STRING
+    - name: details
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_litigation_case
+    description: Raw Legal Case Management (Mitratech) extract (CSV)
+    columns:
+    - name: case_id
+      data_type: STRING
+    - name: claim_no
+      data_type: STRING
+    - name: court_name
+      data_type: STRING
+    - name: case_type
+      data_type: STRING
+    - name: filed_dt
+      data_type: DATE
+    - name: case_status
+      data_type: STRING
+    - name: plaintiff_counsel
+      data_type: STRING
+    - name: defence_firm
+      data_type: STRING
+    - name: estimated_exposure
+      data_type: DECIMAL(18,2)
+    - name: settled_amt
+      data_type: DECIMAL(18,2)
+    - name: closed_dt
+      data_type: DATE
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_regulatory_breach
+    description: Raw GRC Platform (ServiceNow IRM) extract (CSV)
+    columns:
+    - name: breach_id
+      data_type: STRING
+    - name: regulator
+      data_type: STRING
+    - name: breach_type
+      data_type: STRING
+    - name: identified_dt
+      data_type: DATE
+    - name: reported_dt
+      data_type: DATE
+    - name: severity
+      data_type: STRING
+    - name: breach_status
+      data_type: STRING
+    - name: remediation_cost
+      data_type: DECIMAL(18,2)
+    - name: owner_employee_id
+      data_type: STRING
+    - name: org_unit_id
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_risk_register
+    description: Raw GRC Platform (ServiceNow IRM) extract (PARQUET)
+    columns:
+    - name: risk_id
+      data_type: STRING
+    - name: risk_title
+      data_type: STRING
+    - name: risk_category
+      data_type: STRING
+    - name: org_unit_id
+      data_type: STRING
+    - name: inherent_likelihood
+      data_type: SMALLINT
+    - name: inherent_impact
+      data_type: SMALLINT
+    - name: residual_likelihood
+      data_type: SMALLINT
+    - name: residual_impact
+      data_type: SMALLINT
+    - name: control_effectiveness
+      data_type: STRING
+    - name: owner_employee_id
+      data_type: STRING
+    - name: review_dt
+      data_type: DATE
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP

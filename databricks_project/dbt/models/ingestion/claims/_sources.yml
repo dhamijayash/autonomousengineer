@@ -1,0 +1,94 @@
+version: 2
+sources:
+- name: ingestion_claims
+  schema: ingestion_claims
+  loaded_at_field: _load_ts
+  freshness:
+    warn_after:
+      count: 26
+      period: hour
+  tables:
+  - name: raw_catastrophe_event
+    description: Raw Cat Modelling (RMS) extract (CSV)
+    columns:
+    - name: cat_cd
+      data_type: STRING
+    - name: cat_name
+      data_type: STRING
+    - name: event_start_dt
+      data_type: DATE
+    - name: event_end_dt
+      data_type: DATE
+    - name: region
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_claim_header
+    description: Raw Guidewire ClaimCenter extract (JSON)
+    columns:
+    - name: claim_no
+      data_type: STRING
+    - name: policy_no
+      data_type: STRING
+    - name: loss_dt
+      data_type: DATE
+    - name: reported_dt
+      data_type: DATE
+    - name: claim_status
+      data_type: STRING
+    - name: loss_cause_cd
+      data_type: STRING
+    - name: loss_state_cd
+      data_type: STRING
+    - name: claimant_party_id
+      data_type: STRING
+    - name: adjuster_id
+      data_type: STRING
+    - name: catastrophe_cd
+      data_type: STRING
+    - name: description
+      data_type: STRING
+    - name: updated_ts
+      data_type: TIMESTAMP
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_claim_reserve
+    description: Raw Guidewire ClaimCenter extract (CSV)
+    columns:
+    - name: claim_no
+      data_type: STRING
+    - name: reserve_type
+      data_type: STRING
+    - name: reserve_amt
+      data_type: DECIMAL(18,2)
+    - name: valuation_dt
+      data_type: DATE
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_claim_transaction
+    description: Raw Guidewire ClaimCenter extract (CSV)
+    columns:
+    - name: claim_txn_id
+      data_type: STRING
+    - name: claim_no
+      data_type: STRING
+    - name: txn_type
+      data_type: STRING
+    - name: txn_dt
+      data_type: DATE
+    - name: amount
+      data_type: DECIMAL(18,2)
+    - name: currency_cd
+      data_type: STRING
+    - name: payee_party_id
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP

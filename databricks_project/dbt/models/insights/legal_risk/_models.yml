@@ -1,0 +1,50 @@
+version: 2
+models:
+- name: claims_fraud_exposure
+  description: Insurance-Legal & Risk insights table (Redshift insights_legal_risk.claims_fraud_exposure)
+  columns:
+  - name: month_start
+    data_type: DATE
+  - name: product_line
+    data_type: STRING
+  - name: loss_cause
+    data_type: STRING
+  - name: claims_reported
+    data_type: INT
+  - name: alerts_raised
+    data_type: INT
+  - name: confirmed_fraud
+    data_type: INT
+  - name: fraud_rate_pct
+    data_type: DECIMAL(9,4)
+  - name: confirmed_fraud_incurred
+    data_type: DECIMAL(18,2)
+  - name: litigated_claims
+    data_type: INT
+  - name: litigation_exposure
+    data_type: DECIMAL(18,2)
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP
+- name: regulatory_risk_dashboard
+  description: Insurance-Legal & Risk insights table (Redshift insights_legal_risk.regulatory_risk_dashboard)
+  columns:
+  - name: as_of_date
+    data_type: DATE
+  - name: division
+    data_type: STRING
+  - name: high_risks
+    data_type: INT
+  - name: overdue_reviews
+    data_type: INT
+  - name: open_breaches
+    data_type: INT
+  - name: late_reports_ytd
+    data_type: INT
+  - name: remediation_cost_ytd
+    data_type: DECIMAL(18,2)
+  - name: _batch_id
+    data_type: BIGINT
+  - name: _load_ts
+    data_type: TIMESTAMP

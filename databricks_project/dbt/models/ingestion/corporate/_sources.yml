@@ -1,0 +1,77 @@
+version: 2
+sources:
+- name: ingestion_corporate
+  schema: ingestion_corporate
+  loaded_at_field: _load_ts
+  freshness:
+    warn_after:
+      count: 26
+      period: hour
+  tables:
+  - name: raw_cost_centre
+    description: Raw Oracle EBS General Ledger extract (CSV)
+    columns:
+    - name: cost_centre_cd
+      data_type: STRING
+    - name: cost_centre_name
+      data_type: STRING
+    - name: org_unit_id
+      data_type: STRING
+    - name: budget_owner_id
+      data_type: STRING
+    - name: annual_budget
+      data_type: DECIMAL(18,2)
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_employee
+    description: Raw Workday HCM extract (CSV)
+    columns:
+    - name: employee_id
+      data_type: STRING
+    - name: first_name
+      data_type: STRING
+    - name: last_name
+      data_type: STRING
+    - name: email
+      data_type: STRING
+    - name: org_unit_id
+      data_type: STRING
+    - name: cost_centre_cd
+      data_type: STRING
+    - name: job_title
+      data_type: STRING
+    - name: grade
+      data_type: STRING
+    - name: hire_dt
+      data_type: DATE
+    - name: termination_dt
+      data_type: DATE
+    - name: manager_id
+      data_type: STRING
+    - name: annual_salary
+      data_type: DECIMAL(18,2)
+    - name: employment_type
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
+  - name: raw_org_unit
+    description: Raw Workday HCM extract (CSV)
+    columns:
+    - name: org_unit_id
+      data_type: STRING
+    - name: org_unit_name
+      data_type: STRING
+    - name: parent_org_unit_id
+      data_type: STRING
+    - name: division
+      data_type: STRING
+    - name: head_employee_id
+      data_type: STRING
+    - name: _business_date
+      data_type: DATE
+    - name: _load_ts
+      data_type: TIMESTAMP
